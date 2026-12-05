@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="cache-control" content="no-cache, must-revalidate" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
 <title>Painel · Suporte Técnico</title>
 <script src="brand.js" defer></script>
@@ -266,7 +267,7 @@
 
   function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('show'),2500); }
   function base(code){ return 'supml/' + code; }
-  function linkFor(code){ return location.origin + location.pathname.replace('painel.html','atender.html') + '?c=' + code; }
+  function linkFor(code){ return location.origin + location.pathname.replace('painel.html','atender.html') + '?c=' + code + '&v=3'; }
   function fmtCode(c){ return c.slice(0,3) + ' ' + c.slice(3); }
 
   function setPill(mode, text){ $('statusPill').className = 'pill ' + mode; $('statusText').textContent = text; }
