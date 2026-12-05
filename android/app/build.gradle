@@ -15,6 +15,7 @@ android {
         versionCode 1
         versionName "1.0.0"
         buildConfigField "String", "SERVER_URL", "\"${serverUrl}\""
+        buildConfigField "String", "BRAND_URL", "\"https://dudunike.github.io/suportetecnico/brand.json\""
     }
 
     signingConfigs {

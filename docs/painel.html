@@ -4,10 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
 <title>Painel · Suporte Técnico</title>
+<script src="brand.js" defer></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
   :root{
-    --bg:#0B1018; --panel:#121A26; --panel2:#0E1520; --line:#1E2939;
+    --bg:#0B1018; --panel:#121A26; --panel2:#0E1520; --line:#1E2939; --accent:#3483FA;
     --txt:#E8EEF7; --muted:#8A9AB0; --yellow:#FFE600; --blue:#3483FA;
     --green:#22C55E; --red:#EF4444; --amber:#F59E0B;
   }
@@ -19,124 +20,153 @@
     display:flex; flex-direction:column; height:100vh; overflow:hidden;
   }
   header{
-    display:flex; align-items:center; gap:14px; padding:12px 18px;
-    border-bottom:1px solid var(--line); background:rgba(11,16,24,.85); backdrop-filter:blur(8px);
-    flex:0 0 auto; flex-wrap:wrap;
+    display:flex; align-items:center; gap:12px; padding:10px 16px;
+    border-bottom:1px solid var(--line); background:rgba(11,16,24,.9); flex:0 0 auto; flex-wrap:wrap;
   }
   .brand{display:flex; align-items:center; gap:10px; margin-right:auto}
-  .logo{
-    width:34px;height:34px;border-radius:50%;background:var(--yellow);
-    display:grid;place-items:center;color:#0B2447;font-weight:900;font-size:13px;letter-spacing:.5px;
-  }
-  .brand h1{font-size:15px;margin:0;font-weight:700}
-  .brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--panel)}
+  .logo{width:32px;height:32px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;color:#0B2447;font-weight:900;font-size:12px}
+  .brand h1{font-size:14px;margin:0;font-weight:700}
+  .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--panel)}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
   .pill.online .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
   .pill.wait .dot{background:var(--amber)}
   .pill.off .dot{background:var(--red)}
-  .codebox{display:flex;gap:8px;align-items:center}
-  .codebox input{
-    width:130px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
-    background:var(--panel2);color:var(--txt);font-size:15px;letter-spacing:.18em;text-align:center;font-weight:700;
-  }
-  .codebox input:focus{outline:none;border-color:var(--blue)}
-  button{
-    font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);
-    padding:9px 14px;border-radius:10px;cursor:pointer;transition:.15s;user-select:none;
-  }
+  button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:10px;cursor:pointer;transition:.15s}
   button:hover{border-color:#33475f;background:#172231}
   button:active{transform:translateY(1px)}
-  button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
   button.primary:hover{filter:brightness(1.08)}
   button.active{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.55);color:#8ff0b0}
   button.warn.active{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55);color:#ffa3a3}
+  button:disabled{opacity:.45;cursor:not-allowed}
   main{flex:1 1 auto;display:flex;min-height:0}
-  .viewer{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;padding:16px;gap:10px}
-  .ios-banner{
-    display:none;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:12px;
-    background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.40);color:#ffd79a;flex:0 0 auto;
-  }
+
+  /* sessões */
+  .sessions{flex:0 0 250px;border-right:1px solid var(--line);background:rgba(14,21,32,.75);display:flex;flex-direction:column;min-height:0}
+  .sessions .top{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .sessions .top h2{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .list{overflow-y:auto;flex:1;padding:8px;display:flex;flex-direction:column;gap:8px}
+  .srow{display:flex;gap:9px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;position:relative;align-items:center}
+  .srow:hover{border-color:#33475f}
+  .srow.sel{border-color:var(--accent);background:#132033}
+  .thumb{width:44px;height:78px;border-radius:8px;background:#05080d;flex:0 0 auto;overflow:hidden;border:1px solid #1b2635}
+  .thumb canvas{width:100%;height:100%;object-fit:cover;display:block}
+  .sinfo{min-width:0;flex:1}
+  .scode{font-weight:700;font-size:14px;letter-spacing:.08em}
+  .sdev{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sstat{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);margin-top:3px}
+  .sstat .dot{width:6px;height:6px}
+  .sstat.on{color:#7ee2a0}.sstat.on .dot{background:var(--green)}
+  .sstat.off .dot{background:#3c4a5e}
+  .sdel{position:absolute;top:5px;right:5px;width:20px;height:20px;padding:0;line-height:1;font-size:11px;border-radius:6px;display:none;place-items:center}
+  .srow:hover .sdel{display:grid}
+  .empty{color:#5a6a80;font-size:12px;text-align:center;padding:18px 8px;line-height:1.5}
+
+  .linkbox{padding:10px 12px;border-top:1px solid var(--line);display:none;flex-direction:column;gap:7px;background:rgba(10,15,23,.9)}
+  .linkbox.show{display:flex}
+  .linkbox .row{display:flex;gap:6px}
+  .linkbox input{flex:1;min-width:0;background:#0a111b;border:1px solid var(--line);border-radius:8px;color:#9fd0ff;padding:7px;font-size:11px}
+  .linkbox .sm{font-size:11px;color:var(--muted)}
+  .linkbox .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .linkbox button{padding:8px;font-size:12px}
+  .qr{background:#fff;border-radius:10px;padding:6px;align-self:center;display:none}
+  .qr.show{display:block}
+  .qr img{display:block;width:132px;height:132px}
+
+  /* viewer */
+  .viewer{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;padding:14px;gap:9px}
+  .ios-banner{display:none;gap:8px;padding:9px 11px;border-radius:10px;font-size:12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);color:#ffd79a}
   .ios-banner.show{display:flex}
-  .stage{
-    flex:1 1 auto;min-height:0;border-radius:16px;border:1px solid var(--line);
-    background:#05080d;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
-  }
+  .stage{flex:1 1 auto;min-height:0;border-radius:14px;border:1px solid var(--line);background:#05080d;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
   #screen{height:100%;width:auto;max-width:100%;display:none;cursor:crosshair;touch-action:none}
   #screen.show{display:block}
-  .waiting{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+  .waiting{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
   .waiting.hidden{display:none}
-  .waiting .spinner{width:34px;height:34px;border-radius:50%;border:3px solid #223047;border-top-color:var(--yellow);animation:spin 1s linear infinite}
+  .waiting .spinner{width:32px;height:32px;border-radius:50%;border:3px solid #223047;border-top-color:var(--yellow);animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .waiting h2{margin:0;font-size:16px}
-  .waiting p{margin:0;color:var(--muted);font-size:13px;max-width:360px}
-  .meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:0 4px;flex:0 0 auto}
+  .waiting h2{margin:0;font-size:15px}
+  .waiting p{margin:0;color:var(--muted);font-size:12px;max-width:340px}
+  .meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:0 3px}
   .meta b{color:var(--txt);font-weight:600}
   .rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 1.2s infinite}
   @keyframes pulse{50%{opacity:.25}}
-  aside{
-    flex:0 0 320px;border-left:1px solid var(--line);background:rgba(18,26,38,.6);
-    padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;
-  }
-  .group h3{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-  .group button{width:100%;padding:10px 8px;font-size:13px;text-align:center}
-  .pinrow{display:flex;gap:8px;margin-top:8px}
-  .pinrow input{
-    width:88px;text-align:center;letter-spacing:.25em;font-weight:700;background:var(--panel2);
-    border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:9px;font-size:15px;
-  }
-  .pinrow input:focus{outline:none;border-color:var(--blue)}
-  .textrow{display:flex;gap:8px;margin-top:8px}
-  .textrow input{
-    flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
-    color:var(--txt);padding:9px 11px;font:inherit;
-  }
-  .textrow input:focus{outline:none;border-color:var(--blue)}
-  .hint{font-size:11px;color:#66768c;margin-top:6px}
-  #toast{
-    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
-    background:#1B2433;border:1px solid #2B3A50;color:var(--txt);padding:10px 16px;border-radius:12px;
-    font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;text-align:center;
-  }
+
+  /* controles */
+  aside.controls{flex:0 0 300px;border-left:1px solid var(--line);background:rgba(18,26,38,.6);padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+  .group h3{margin:0 0 7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .group button{width:100%;padding:9px 6px;font-size:12px;text-align:center}
+  .pinrow{display:flex;gap:7px;margin-top:7px}
+  .pinrow input{width:70px;text-align:center;letter-spacing:.2em;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px;font-size:14px}
+  .pinrow button{flex:1;padding:8px;font-size:12px}
+  .textrow{display:flex;gap:7px;margin-top:7px}
+  .textrow input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px 10px;font:inherit}
+  .hint{font-size:10px;color:#66768c;margin-top:5px}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);background:#1B2433;border:1px solid #2B3A50;color:var(--txt);padding:10px 15px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  @media (max-width: 900px){
-    main{flex-direction:column;overflow-y:auto}
+
+  @media (max-width: 1100px){
+    .sessions{flex-basis:200px}
+    aside.controls{flex-basis:250px}
+  }
+  @media (max-width: 860px){
     body{overflow:auto;height:auto}
-    .viewer{padding:10px;flex:0 0 auto}
-    .stage{height:56vh}
-    aside{flex:0 0 auto;border-left:none;border-top:1px solid var(--line)}
-    header{padding:10px 12px;gap:10px}
+    main{flex-direction:column}
+    .viewer{order:1;padding:10px}
+    .stage{height:52vh}
+    .sessions{order:2;flex:0 0 auto;border-right:none;border-top:1px solid var(--line);max-height:none}
+    .sessions .list{flex-direction:row;overflow-x:auto}
+    .srow{flex:0 0 190px}
+    aside.controls{order:3;flex:0 0 auto;border-left:none;border-top:1px solid var(--line)}
+    .qr{display:none!important}
   }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <div class="logo">ML</div>
+    <div class="logo" data-brand="logo">ST</div>
     <div>
-      <h1>Suporte Técnico</h1>
-      <small>Painel do atendente</small>
+      <h1 data-brand="name">Suporte Técnico</h1>
+      <small>Central de atendimentos</small>
     </div>
   </div>
-  <div class="pill off" id="statusPill"><span class="dot"></span><span id="statusText">Desconectado</span></div>
-  <div class="codebox">
-    <input id="codeInput" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off" />
-    <button class="primary" id="connectBtn">Conectar</button>
-    <button id="disconnectBtn" title="Encerrar sessão">Sair</button>
-  </div>
+  <div class="pill off" id="statusPill"><span class="dot"></span><span id="statusText">Sem sessão</span></div>
+  <button id="brandBtn" title="Editar marca">🎨 Marca</button>
+  <button class="primary" id="newBtn">+ Novo atendimento</button>
 </header>
 
 <main>
+  <section class="sessions">
+    <div class="top">
+      <h2>Atendimentos</h2>
+    </div>
+    <div class="list" id="list">
+      <div class="empty" id="empty">Nenhum atendimento. Clique em “Novo atendimento” e envie o link ao cliente.</div>
+    </div>
+    <div class="linkbox" id="linkbox">
+      <span class="sm">Envie este link ao cliente:</span>
+      <div class="row">
+        <input id="linkInput" readonly />
+      </div>
+      <div class="btns">
+        <button id="copyLink">Copiar link</button>
+        <button id="waLink" class="primary">WhatsApp</button>
+      </div>
+      <div class="qr" id="qrBox"><img id="qrImg" alt="QR do atendimento" /></div>
+    </div>
+  </section>
+
   <section class="viewer">
-    <div class="ios-banner" id="iosBanner">📱 <span>iPhone conectado: a tela é só visualização ao vivo. O iOS não aceita toque remoto — use o <b>teclado</b> (o texto vai para a área de transferência do cliente, ele cola), <b>escurecer</b> e <b>travar</b>.</span></div>
-    <div class="stage" id="stage">
+    <div class="ios-banner" id="iosBanner">📱 <span>iPhone conectado: somente visualização. Use o <b>teclado</b> (o texto vai para a área de transferência do cliente), <b>escurecer</b> e <b>travar</b>.</span></div>
+    <div class="stage">
       <canvas id="screen"></canvas>
       <div class="waiting" id="waiting">
         <div class="spinner"></div>
-        <h2 id="waitTitle">Conecte-se a um aparelho</h2>
-        <p id="waitText">Peça o código de 6 dígitos exibido no aplicativo do cliente e digite acima.</p>
+        <h2 id="waitTitle">Nenhum atendimento selecionado</h2>
+        <p id="waitText">Crie um atendimento e envie o link ao cliente. Quando ele abrir o app, a tela aparece aqui.</p>
       </div>
     </div>
     <div class="meta">
@@ -149,7 +179,7 @@
     </div>
   </section>
 
-  <aside>
+  <aside class="controls">
     <div class="group">
       <h3>Navegação</h3>
       <div class="grid3">
@@ -167,13 +197,13 @@
       </div>
       <div class="pinrow">
         <input id="pinInput" maxlength="4" inputmode="numeric" placeholder="PIN" value="1234" />
-        <button id="btnLockApply" class="primary" style="flex:1">Aplicar trava</button>
+        <button id="btnLockApply" class="primary">Aplicar</button>
       </div>
-      <div class="grid2" style="margin-top:8px">
-        <button id="btnScreenOff" class="warn">⏻ Desligar tela</button>
+      <div class="grid2" style="margin-top:7px">
+        <button id="btnScreenOff" class="warn">⏻ Desligar</button>
         <button id="btnUnlock">Desbloquear</button>
       </div>
-      <div class="hint">Tela escura: o cliente não vê nada, mas você continua vendo a tela dele. Travar: bloqueia o aparelho com o PIN acima.</div>
+      <div class="hint">Tela escura: o cliente não vê nada, você continua vendo. Travar: bloqueia com o PIN.</div>
     </div>
 
     <div class="group">
@@ -182,7 +212,7 @@
         <button id="btnRec" class="primary">⏺ Gravar</button>
         <button id="btnMic" class="active">🎙 Microfone</button>
       </div>
-      <div class="hint">As gravações ficam salvas no aparelho do cliente e podem ser enviadas pelo app.</div>
+      <div class="hint">Fica salvo no aparelho do cliente; ele envia pelo app.</div>
     </div>
 
     <div class="group">
@@ -191,7 +221,7 @@
         <input id="textInput" placeholder="Digite para o cliente..." />
         <button id="btnSendText">Enviar</button>
       </div>
-      <div class="grid2" style="margin-top:8px">
+      <div class="grid2" style="margin-top:7px">
         <button id="btnEnter">⏎ Enter</button>
         <button id="btnRefresh">↻ Atualizar</button>
       </div>
@@ -205,249 +235,288 @@
 <script>
 (function(){
   const $ = id => document.getElementById(id);
+  const WSS = 'wss://broker.emqx.io:8084/mqtt';
+  const STORE = 'sup_sessions';
   const canvas = $('screen'), ctx = canvas.getContext('2d', {alpha:false});
   const waiting = $('waiting');
-  const statusPill = $('statusPill'), statusText = $('statusText');
 
-  let client = null, code = '', wantConnected = false, topicBase = '';
-  let peerOnline = false, busy = false, platform = '';
+  /** code -> { code, status, device, platform, battery, lastFrame:Blob, el, thumbCtx, lastThumb, unread } */
+  const sessions = new Map();
+  let active = null;
+  let client = null;
   let frames = 0, bytes = 0;
-  let recStart = 0, recTimer = null;
-  let state = {acc:true, over:true, mic:true, rec:false, dark:false, locked:false};
 
-  const saved = localStorage.getItem('sup_code');
-  if (saved) $('codeInput').value = saved;
-  const urlCode = new URLSearchParams(location.search).get('code');
-  if (urlCode) $('codeInput').value = urlCode;
+  function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('show'),2500); }
+  function base(code){ return 'supml/' + code; }
+  function linkFor(code){ return location.origin + location.pathname.replace('painel.html','atender.html') + '?c=' + code; }
+  function fmtCode(c){ return c.slice(0,3) + ' ' + c.slice(3); }
 
-  function toast(msg){
-    const t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._h);
-    t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  function setPill(mode, text){ $('statusPill').className = 'pill ' + mode; $('statusText').textContent = text; }
+
+  // ---------- persistência ----------
+  function save(){
+    const arr = [...sessions.values()].map(s => ({code:s.code, device:s.device, platform:s.platform, created:s.created}));
+    localStorage.setItem(STORE, JSON.stringify(arr));
+    localStorage.setItem('sup_active', active || '');
+  }
+  function load(){
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch(e){}
+    (Array.isArray(arr) ? arr : []).slice(0, 20).forEach(s => { if (s && /^\d{6}$/.test(s.code)) addSession(s.code, s, false); });
+    const last = localStorage.getItem('sup_active');
+    if (last && sessions.has(last)) select(last);
   }
 
-  function setStatus(mode, text){
-    statusPill.className = 'pill ' + mode;
-    statusText.textContent = text;
-  }
-
-  function connect(c){
-    c = String(c || '').replace(/\D/g, '').slice(0, 6);
-    if (c.length < 4) { toast('Digite o código de 6 dígitos'); return; }
-    code = c;
-    topicBase = 'supml/' + c;
-    localStorage.setItem('sup_code', c);
-    $('codeInput').value = c;
-    wantConnected = true;
-    disconnect();
-    setStatus('wait', 'Conectando…');
-
-    client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-      clientId: 'a' + c + Math.random().toString(16).slice(2, 8),
-      clean: true,
-      reconnectPeriod: 3000,
-      keepalive: 30,
-      connectTimeout: 12000,
-      will: { topic: topicBase + '/presence', payload: '{"online":false}', qos: 1, retain: true }
+  // ---------- mqtt ----------
+  function ensureClient(){
+    if (client) return client;
+    client = mqtt.connect(WSS, {
+      clientId: 'a' + Math.random().toString(16).slice(2, 10),
+      clean: true, reconnectPeriod: 2500, keepalive: 30, connectTimeout: 12000
     });
-
     client.on('connect', () => {
-      if (!wantConnected) return;
-      setStatus('wait', 'Aguardando aparelho');
-      client.subscribe([
-        topicBase + '/state',
-        topicBase + '/video',
-        topicBase + '/presence',
-        topicBase + '/note'
-      ], {qos: 1});
-      client.publish(topicBase + '/presence', '{"online":true}', {qos: 1, retain: true});
-      showWaiting('Aguardando o aparelho', 'Peça ao cliente para abrir o app e conectar. O código já está preparado.');
+      sessions.forEach(s => subscribe(s.code));
+      setPill('wait', 'Conectado ao broker');
     });
+    client.on('message', onMessage);
+    client.on('close', () => setPill('off', 'Reconectando…'));
+    return client;
+  }
+  function topics(code){
+    return [base(code)+'/presence', base(code)+'/state', base(code)+'/hello', base(code)+'/video', base(code)+'/note'];
+  }
+  function subscribe(code){ if (client && client.connected) client.subscribe(topics(code), {qos:1}); }
+  function unsubscribe(code){ if (client && client.connected) client.unsubscribe(topics(code)); }
 
-    client.on('message', (topic, payload) => {
-      if (topic.endsWith('/video')) { handleFrame(payload); return; }
-      const text = payload.toString();
-      if (topic.endsWith('/presence')) {
-        let p = {}; try { p = JSON.parse(text); } catch(e){}
-        onPeer(p.online === true);
-        return;
-      }
-      if (topic.endsWith('/note')) {
-        try { toast(JSON.parse(text).text || ''); } catch(e){}
-        return;
-      }
-      let m = {}; try { m = JSON.parse(text); } catch(e){ return; }
-      if (m.t === 'state' || m.t === 'hello') handleMsg(m);
-    });
-
-    client.on('close', () => { if (wantConnected) setStatus('off', 'Reconectando…'); });
-    client.on('offline', () => { if (wantConnected) setStatus('off', 'Sem conexão'); });
+  function onMessage(topic, payload){
+    const m = topic.match(/^supml\/(\d{6})\/(presence|state|hello|video|note)$/);
+    if (!m) return;
+    const code = m[1], kind = m[2], s = sessions.get(code);
+    if (!s) return;
+    if (kind === 'video') { onVideo(s, payload); return; }
+    let data = {}; try { data = JSON.parse(payload.toString()); } catch(e){}
+    if (kind === 'presence') { setOnline(s, data.online === true); return; }
+    if (kind === 'note') { if (code === active) toast(data.text || ''); return; }
+    onState(s, data);
   }
 
-  function disconnect(){
-    if (client) { try { client.end(true); } catch(e){} client = null; }
+  function setOnline(s, online){
+    s.status = online ? 'on' : 'off';
+    renderRow(s);
+    if (s.code === active) {
+      if (online) { setPill('online', 'Ao vivo'); } else { setPill('wait', 'Aparelho desconectado'); }
+    }
+    if (online) send({t:'info'});
   }
 
-  function send(obj){
-    if (client && client.connected) client.publish(topicBase + '/cmd', JSON.stringify(obj), {qos: 1});
+  function onState(s, d){
+    if (d.platform) s.platform = d.platform;
+    if (d.device) s.device = d.device;
+    if (typeof d.battery === 'number') s.battery = d.battery;
+    if (typeof d.locked === 'boolean') s.locked = d.locked;
+    if (typeof d.dark === 'boolean') s.dark = d.dark;
+    if (typeof d.rec === 'boolean') s.rec = d.rec;
+    if (typeof d.mic === 'boolean') s.mic = d.mic;
+    renderRow(s);
+    if (s.code === active) applyMeta(s);
   }
 
-  function onPeer(online){
-    peerOnline = online;
-    if (online) {
-      setStatus('online', 'Ao vivo');
-      send({t:'info'});
-    } else {
-      setStatus('wait', 'Aparelho desconectado');
-      showWaiting('Aparelho desconectado', 'Peça ao cliente para abrir o aplicativo novamente.');
+  // ---------- vídeo ----------
+  function decode(payload){
+    const u8 = payload instanceof Uint8Array ? payload : new Uint8Array(payload);
+    if (u8[0] !== 1) return null;
+    return { u8, w: (u8[1]<<8)|u8[2], h: (u8[3]<<8)|u8[4] };
+  }
+
+  async function onVideo(s, payload){
+    const f = decode(payload);
+    if (!f) return;
+    bytes += payload.byteLength;
+    if (s.code === active) {
+      frames++;
+      try {
+        const bmp = await createImageBitmap(new Blob([f.u8.subarray(5)], {type:'image/jpeg'}));
+        if (canvas.width !== f.w || canvas.height !== f.h) { canvas.width = f.w; canvas.height = f.h; }
+        ctx.drawImage(bmp, 0, 0, f.w, f.h);
+        bmp.close();
+        canvas.classList.add('show');
+        waiting.classList.add('hidden');
+      } catch(e) {}
+    } else if (Date.now() - (s.lastThumb || 0) > 800) {
+      s.lastThumb = Date.now();
+      s.unread = true;
+      renderRow(s);
+      try {
+        const bmp = await createImageBitmap(new Blob([f.u8.subarray(5)], {type:'image/jpeg'}));
+        if (s.thumbCtx) s.thumbCtx.drawImage(bmp, 0, 0, s.thumbCtx.canvas.width, s.thumbCtx.canvas.height);
+        bmp.close();
+      } catch(e) {}
     }
   }
 
-  function handleMsg(m){
-    if (m.platform) platform = m.platform;
-    $('iosBanner').classList.toggle('show', platform === 'ios');
-    $('kbdHint').textContent = platform === 'ios'
-      ? 'No iPhone o texto vai para a área de transferência — o cliente cola onde precisar.'
-      : 'Toque no campo de texto no aparelho antes de enviar.';
-    if (m.device) $('mDevice').textContent = 'Aparelho: ' + m.device;
-    applyState(m);
-  }
-
-  function applyState(s){
-    state = Object.assign({}, state, s);
-    $('mRes').textContent = (s.fw && s.fh) ? (s.fw + '×' + s.fh) : (s.w ? s.w + '×' + s.h : '—');
-    $('mBattery').textContent = (s.battery >= 0 ? s.battery + '%' : '—');
+  function applyMeta(s){
+    $('mDevice').textContent = 'Aparelho: ' + (s.device || '—');
+    $('mRes').textContent = s.fw ? (s.fw + '×' + s.fh) : '—';
+    $('mBattery').textContent = typeof s.battery === 'number' ? s.battery + '%' : '—';
     $('btnDarkToggle').classList.toggle('active', !!s.dark);
     $('btnLockToggle').classList.toggle('active', !!s.locked);
-    $('btnMic').classList.toggle('active', !!s.mic);
+    $('btnMic').classList.toggle('active', s.mic !== false);
     $('btnRec').classList.toggle('primary', !s.rec);
     $('btnRec').textContent = s.rec ? '⏹ Parar gravação' : '⏺ Gravar';
     $('mRec').style.display = s.rec ? 'inline' : 'none';
-    if (s.rec) startRecTimer(); else stopRecTimer();
-    if (s.acc === false && platform !== 'ios') toast('Acessibilidade desativada no aparelho — controle indisponível');
-    if (s.over === false && (s.dark || s.locked)) toast('Sobreposição bloqueada no aparelho');
-  }
-
-  function startRecTimer(){
-    if (recTimer) return;
-    recStart = Date.now();
-    recTimer = setInterval(() => {
-      const s = Math.floor((Date.now() - recStart) / 1000);
-      $('mRecTime').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
-    }, 500);
-  }
-  function stopRecTimer(){
-    if (recTimer) { clearInterval(recTimer); recTimer = null; }
-    $('mRecTime').textContent = '00:00';
-  }
-
-  function showWaiting(title, text){
-    waiting.classList.remove('hidden');
-    if (title) $('waitTitle').textContent = title;
-    if (text) $('waitText').textContent = text;
-  }
-
-  async function handleFrame(payload){
-    if (busy) return;
-    busy = true;
-    try {
-      frames++;
-      const u8 = payload instanceof Uint8Array ? payload : new Uint8Array(payload);
-      bytes += u8.byteLength;
-      if (u8[0] !== 1) { busy = false; return; }
-      const w = (u8[1] << 8) | u8[2];
-      const h = (u8[3] << 8) | u8[4];
-      const blob = new Blob([u8.subarray(5)], {type:'image/jpeg'});
-      const bmp = await createImageBitmap(blob);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      ctx.drawImage(bmp, 0, 0, w, h);
-      bmp.close();
-      canvas.classList.add('show');
-      waiting.classList.add('hidden');
-    } catch (e) {
-      /* frame corrompido */
-    }
-    busy = false;
+    const ios = s.platform === 'ios';
+    $('iosBanner').classList.toggle('show', ios);
+    $('kbdHint').textContent = ios
+      ? 'No iPhone o texto vai para a área de transferência — o cliente cola onde precisar.'
+      : 'Toque no campo de texto no aparelho antes de enviar.';
   }
 
   setInterval(() => {
     $('mFps').textContent = frames; frames = 0;
-    $('mKbps').textContent = Math.round(bytes / 1024) + ' KB/s';
-    bytes = 0;
+    $('mKbps').textContent = Math.round(bytes/1024) + ' KB/s'; bytes = 0;
   }, 1000);
 
-  function mapPoint(clientX, clientY){
+  // ---------- sessões (UI) ----------
+  function addSession(code, presets, doSave = true){
+    if (sessions.has(code)) return sessions.get(code);
+    const s = { code, status:'off', device:'', platform:'', created: Date.now(), lastThumb: 0, unread: false };
+    if (presets) Object.assign(s, presets);
+    s.el = document.createElement('div');
+    s.el.className = 'srow';
+    s.el.innerHTML = `
+      <div class="thumb"><canvas width="88" height="156"></canvas></div>
+      <div class="sinfo">
+        <div class="scode">${fmtCode(code)}</div>
+        <div class="sdev"></div>
+        <div class="sstat off"><span class="dot"></span><span class="txt">offline</span></div>
+      </div>
+      <button class="sdel" title="Remover">✕</button>`;
+    s.thumbCtx = s.el.querySelector('canvas').getContext('2d');
+    s.el.addEventListener('click', e => { if (e.target.closest('.sdel')) return; select(code); });
+    s.el.querySelector('.sdel').addEventListener('click', () => removeSession(code));
+    sessions.set(code, s);
+    $('list').appendChild(s.el);
+    $('empty').style.display = 'none';
+    renderRow(s);
+    ensureClient(); subscribe(code);
+    if (doSave) save();
+    return s;
+  }
+
+  function renderRow(s){
+    const dev = $('list').querySelector('.sdev');
+    s.el.querySelector('.sdev').textContent = s.device || (s.platform === 'ios' ? 'iPhone' : 'aguardando…');
+    const st = s.el.querySelector('.sstat');
+    st.className = 'sstat ' + (s.status === 'on' ? 'on' : 'off');
+    st.querySelector('.txt').textContent = s.status === 'on' ? 'ao vivo' : 'offline';
+    s.el.classList.toggle('sel', s.code === active);
+    if (s.unread && s.code !== active) s.el.style.boxShadow = 'inset 0 0 0 1px rgba(52,131,250,.5)';
+    else s.el.style.boxShadow = '';
+  }
+
+  function select(code){
+    const s = sessions.get(code);
+    if (!s) return;
+    if (active && sessions.has(active)) {
+      const prev = sessions.get(active);
+      prev.unread = false; renderRow(prev);
+      unsubscribe(prev.code);
+      subscribe(prev.code);
+    }
+    active = code;
+    s.unread = false;
+    renderRow(s);
+    canvas.classList.remove('show');
+    canvas.width = 0; canvas.height = 0;
+    if (s.status === 'on') { setPill('online', 'Ao vivo'); waiting.classList.remove('hidden'); $('waitTitle').textContent = 'Recebendo a tela…'; $('waitText').textContent = 'A imagem aparece em instantes.'; }
+    else { setPill('wait', 'Aguardando aparelho'); $('waitTitle').textContent = 'Aguardando o cliente'; $('waitText').textContent = 'Envie o link ao cliente. A tela aparece quando ele abrir o app.'; waiting.classList.remove('hidden'); }
+    applyMeta(s);
+    $('linkbox').classList.add('show');
+    $('linkInput').value = linkFor(code);
+    $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(linkFor(code));
+    $('qrBox').classList.add('show');
+    save();
+  }
+
+  function removeSession(code){
+    const s = sessions.get(code);
+    if (!s) return;
+    if (!confirm('Remover o atendimento ' + fmtCode(code) + '?')) return;
+    unsubscribe(code);
+    s.el.remove();
+    sessions.delete(code);
+    if (active === code) {
+      active = null;
+      canvas.classList.remove('show');
+      $('linkbox').classList.remove('show');
+      const next = sessions.keys().next().value;
+      if (next) select(next);
+      else { setPill('off','Sem sessão'); $('waitTitle').textContent = 'Nenhum atendimento selecionado'; $('waitText').textContent = 'Crie um atendimento e envie o link ao cliente.'; waiting.classList.remove('hidden'); }
+    }
+    if (!sessions.size) $('empty').style.display = 'block';
+    save();
+  }
+
+  // ---------- comandos ----------
+  function send(obj){
+    if (!active) { toast('Selecione um atendimento'); return; }
+    if (!client || !client.connected) { toast('Sem conexão com o broker'); return; }
+    client.publish(base(active) + '/cmd', JSON.stringify(obj), {qos:1});
+  }
+
+  function mapPoint(cx, cy){
     const r = canvas.getBoundingClientRect();
-    let x = (clientX - r.left) / r.width;
-    let y = (clientY - r.top) / r.height;
-    x = Math.max(0, Math.min(1, x));
-    y = Math.max(0, Math.min(1, y));
+    const x = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    const y = Math.max(0, Math.min(1, (cy - r.top) / r.height));
     return { x: Math.round(x * canvas.width), y: Math.round(y * canvas.height) };
   }
 
   let down = null;
-  canvas.addEventListener('pointerdown', e => {
-    if (e.button === 2) return;
-    down = {x:e.clientX, y:e.clientY, t:Date.now()};
-    try { canvas.setPointerCapture(e.pointerId); } catch(err){}
-  });
+  canvas.addEventListener('pointerdown', e => { if (e.button === 2) return; down = {x:e.clientX,y:e.clientY,t:Date.now()}; try{canvas.setPointerCapture(e.pointerId);}catch(err){} });
   canvas.addEventListener('pointerup', e => {
     if (!down) return;
-    const dx = e.clientX - down.x, dy = e.clientY - down.y;
-    const dist = Math.hypot(dx, dy);
-    const p1 = mapPoint(down.x, down.y);
-    const p2 = mapPoint(e.clientX, e.clientY);
+    const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    const p1 = mapPoint(down.x, down.y), p2 = mapPoint(e.clientX, e.clientY);
     if (dist < 12) send({t:'tap', x:p1.x, y:p1.y});
-    else send({t:'swipe', x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, ms:Math.min(900, Math.max(120, Date.now()-down.t))});
+    else send({t:'swipe', x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, ms: Math.min(900, Math.max(120, Date.now()-down.t))});
     down = null;
   });
   canvas.addEventListener('contextmenu', e => { e.preventDefault(); send({t:'key', action:'back'}); });
   canvas.addEventListener('pointercancel', () => { down = null; });
 
-  document.querySelectorAll('[data-key]').forEach(b => {
-    b.addEventListener('click', () => send({t:'key', action:b.dataset.key}));
-  });
-
-  $('btnDarkToggle').addEventListener('click', () => send({t:'dark', on: !state.dark}));
-  $('btnLockToggle').addEventListener('click', () => send({t:'lock', on: !state.locked, pin: ($('pinInput').value || '1234')}));
-  $('btnLockApply').addEventListener('click', () => {
-    const pin = ($('pinInput').value || '1234').replace(/\D/g,'');
-    if (pin.length < 4) { toast('PIN precisa de 4 dígitos'); return; }
-    send({t:'lock', on:true, pin});
-    toast('Tela travada com PIN ' + pin);
-  });
-  $('btnUnlock').addEventListener('click', () => {
-    send({t:'lock', on:false, pin: pinValue()});
-    send({t:'dark', on:false});
-  });
-  function pinValue(){ return ($('pinInput').value || '1234').replace(/\D/g,''); }
+  document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => send({t:'key', action:b.dataset.key})));
+  $('btnDarkToggle').addEventListener('click', () => { const s = sessions.get(active); send({t:'dark', on: !(s && s.dark)}); });
+  $('btnLockToggle').addEventListener('click', () => { const s = sessions.get(active); send({t:'lock', on: !(s && s.locked), pin: pinValue()}); });
+  $('btnLockApply').addEventListener('click', () => { const p = pinValue(); if (p.length < 4) return toast('PIN precisa de 4 dígitos'); send({t:'lock', on:true, pin:p}); toast('Tela travada com PIN ' + p); });
+  $('btnUnlock').addEventListener('click', () => { send({t:'lock', on:false, pin:pinValue()}); send({t:'dark', on:false}); });
   $('btnScreenOff').addEventListener('click', () => send({t:'screenoff'}));
-  $('btnRec').addEventListener('click', () => send({t:'rec', on: !state.rec}));
-  $('btnMic').addEventListener('click', () => send({t:'mic', on: !state.mic}));
-  $('btnSendText').addEventListener('click', () => {
-    const v = $('textInput').value;
-    if (v) send({t:'text', value:v});
-  });
-  $('textInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { const v = $('textInput').value; if (v) send({t:'text', value:v}); }
-  });
+  $('btnRec').addEventListener('click', () => { const s = sessions.get(active); send({t:'rec', on: !(s && s.rec)}); });
+  $('btnMic').addEventListener('click', () => { const s = sessions.get(active); send({t:'mic', on: !(s && s.mic !== false)}); });
+  $('btnSendText').addEventListener('click', () => { const v = $('textInput').value; if (v) send({t:'text', value:v}); });
+  $('textInput').addEventListener('keydown', e => { if (e.key === 'Enter' && $('textInput').value) send({t:'text', value:$('textInput').value}); });
   $('btnEnter').addEventListener('click', () => send({t:'enter'}));
   $('btnRefresh').addEventListener('click', () => send({t:'info'}));
-  $('connectBtn').addEventListener('click', () => connect($('codeInput').value));
-  $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') connect($('codeInput').value); });
-  $('disconnectBtn').addEventListener('click', () => {
-    wantConnected = false;
-    if (client) client.publish(topicBase + '/presence', '{"online":false}', {qos:1, retain:true});
-    disconnect();
-    peerOnline = false;
-    setStatus('off', 'Desconectado');
-    canvas.classList.remove('show');
-    showWaiting('Desconectado', 'Digite um código e clique em Conectar.');
+  function pinValue(){ return ($('pinInput').value || '1234').replace(/\D/g,'').slice(0,4); }
+
+  // ---------- link ----------
+  $('brandBtn').addEventListener('click', () => { location.href = 'marca.html'; });
+  $('newBtn').addEventListener('click', () => {    let code;
+    do { code = String(Math.floor(100000 + Math.random()*900000)); } while (sessions.has(code));
+    addSession(code, null, true);
+    select(code);
+    toast('Atendimento criado — envie o link ao cliente');
+  });
+  $('copyLink').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('linkInput').value); toast('Link copiado'); }
+    catch(e) { $('linkInput').select(); document.execCommand('copy'); toast('Link copiado'); }
+  });
+  $('waLink').addEventListener('click', () => {
+    const txt = 'Olá! Para o suporte entrar no seu celular, abra este link e siga as instruções: ' + $('linkInput').value;
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
   });
 
-  if ($('codeInput').value) connect($('codeInput').value);
+  load();
+  if (sessions.size) ensureClient();
 })();
 </script>
 </body>

@@ -18,13 +18,19 @@ ios/                       → fonte iOS (SwiftUI + extensão ReplayKit)
 
 ## Como funciona
 
-1. Cliente abre o site, baixa o app e conecta (Android: **Conectar** / iPhone: **Preparar transmissão**).
-2. O app mostra um **código de 6 dígitos**; o cliente informa ao atendente.
-3. O atendente abre o painel, digita o código e assume a sessão: vê a tela ao vivo,
-   escurece, trava com PIN, desliga a tela, grava e (no Android) toca/arrasta.
+1. No painel, clique em **Novo atendimento** → um link com código é gerado.
+2. Envie o link ao cliente (botão WhatsApp). Ele abre, instala o app se preciso e toca em **Abrir o aplicativo** (o código já vai preenchido).
+3. O atendimento aparece na lista lateral com miniatura da tela, status ao vivo e bateria.
+   Ao abrir uma conversa, você vê a tela, escurece, trava com PIN, desliga a tela, grava e (no Android) toca/arrasta.
 
 O transporte é MQTT sobre TLS no broker público `broker.emqx.io` (porta 8084), então
 **não existe servidor para hospedar**: o painel roda no próprio GitHub Pages.
+
+## Marca personalizável
+
+- Edite **`docs/brand.json`** (nome, slogan, subtítulo, logo em emoji/letras, cores, rodapé, WhatsApp) — vale para o site, o link do cliente e o app (ele baixa a marca sozinha).
+- Ou use o editor visual: `https://dudunike.github.io/suportetecnico/marca.html` (preview ao vivo, download do JSON e publicação direta com um token do GitHub).
+- O ícone na tela inicial do celular só muda com uma nova versão do APK (`ic_launcher`).
 
 ## Recursos por plataforma
 

@@ -18,6 +18,26 @@ public final class Prefs {
         sp(c).edit().putString("server", v.trim()).apply();
     }
 
+    public static String brandUrl(Context c) {
+        return sp(c).getString("brand_url", BuildConfig.BRAND_URL);
+    }
+
+    public static void setBrandUrl(Context c, String v) {
+        sp(c).edit().putString("brand_url", v.trim()).apply();
+    }
+
+    public static String brand(Context c) {
+        return sp(c).getString("brand_json", "");
+    }
+
+    public static void setBrand(Context c, String json) {
+        sp(c).edit().putString("brand_json", json).apply();
+    }
+
+    public static void setCode(Context c, String code) {
+        sp(c).edit().putString("code", code).apply();
+    }
+
     public static String code(Context c) {
         String v = sp(c).getString("code", null);
         if (v == null || v.length() != 6) {

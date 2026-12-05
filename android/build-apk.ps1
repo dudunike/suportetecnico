@@ -41,6 +41,7 @@ public final class BuildConfig {
   public static final String APPLICATION_ID = "com.suporteml.app";
   public static final String BUILD_TYPE = "release";
   public static final String SERVER_URL = "$esc";
+  public static final String BRAND_URL = "https://dudunike.github.io/suportetecnico/brand.json";
   public static final int VERSION_CODE = 1;
   public static final String VERSION_NAME = "1.0.0";
 }

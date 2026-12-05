@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
 
     private TextView tvCode, tvNet, tvCap, tvAcc, tvOver, tvAdmin, tvNoRecs, tvCodeHint;
     private TextView btnConnect, btnStop, btnCopy;
+    private TextView tvLogo, tvKicker, tvTitle, tvDesc;
     private LinearLayout recList;
     private MediaProjectionManager mpm;
 
@@ -59,6 +60,10 @@ public class MainActivity extends Activity {
 
         tvCode = findViewById(R.id.tvCode);
         tvCodeHint = findViewById(R.id.tvCodeHint);
+        tvLogo = findViewById(R.id.tvLogo);
+        tvKicker = findViewById(R.id.tvKicker);
+        tvTitle = findViewById(R.id.tvTitle);
+        tvDesc = findViewById(R.id.tvDesc);
         tvNet = findViewById(R.id.tvNet);
         tvCap = findViewById(R.id.tvCap);
         tvAcc = findViewById(R.id.tvAcc);
@@ -72,6 +77,10 @@ public class MainActivity extends Activity {
 
         tvCode.setText(formatCode(Prefs.code(this)));
         tvCodeHint.setText("Informe este código ao atendente");
+        applyBrand();
+        Brand.refresh(this);
+        h.postDelayed(this::applyBrand, 1800);
+        handleDeepLink(getIntent());
 
         btnCopy.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -127,8 +136,49 @@ public class MainActivity extends Activity {
         }
     }
 
-    private String formatCode(String c) {
-        if (c == null) return "";
+    private void applyBrand() {
+        try {
+            tvLogo.setText(Brand.logo(this));
+            tvKicker.setText(Brand.subtitle(this));
+            tvTitle.setText(Brand.name(this));
+            tvDesc.setText(Brand.tagline(this));
+            int accent = Brand.accent(this);
+            tvKicker.setTextColor(accent);
+            btnCopy.setTextColor(accent);
+            tvTitle.setTextColor(Brand.dark(this));
+            android.graphics.drawable.Drawable d = btnConnect.getBackground();
+            if (d != null) {
+                d = d.mutate();
+                d.setTint(accent);
+                btnConnect.setBackground(d);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void handleDeepLink(Intent it) {
+        if (it == null || it.getData() == null) return;
+        Uri u = it.getData();
+        if (!"suporteml".equals(u.getScheme())) return;
+        String c = u.getQueryParameter("c");
+        if (c == null) return;
+        c = c.replaceAll("\\D", "");
+        if (c.length() > 6) c = c.substring(0, 6);
+        if (c.length() < 4) return;
+        Prefs.setCode(this, c);
+        tvCode.setText(formatCode(c));
+        it.setData(null);
+        h.postDelayed(this::onConnect, 400);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleDeepLink(intent);
+    }
+
+    private String formatCode(String c) {        if (c == null) return "";
         if (c.length() == 6) return c.substring(0, 3) + " " + c.substring(3);
         return c;
     }

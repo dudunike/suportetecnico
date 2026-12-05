@@ -127,7 +127,7 @@ public class SupportService extends Service {
         if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(this, CHANNEL);
         else b = new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle("Suporte técnico")
+                .setContentTitle(Brand.name(this))
                 .setContentText("Serviço em execução")
                 .setContentIntent(pi)
                 .setOngoing(true)
