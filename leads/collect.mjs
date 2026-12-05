@@ -15,7 +15,9 @@ const normalizar = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0
 const contar = (texto, lista) => lista.reduce((n, p) => (normalizar(texto).includes(normalizar(p)) ? n + 1 : n), 0);
 
 function horasDesde(data) {
-  const ms = Date.parse(data || '');
+  if (!data) return null;
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(data) ? `${data}T12:00:00-03:00` : data;
+  const ms = Date.parse(iso);
   return Number.isFinite(ms) ? (Date.now() - ms) / 36e5 : null;
 }
 
@@ -76,6 +78,7 @@ try {
 }
 
 const agora = new Date().toISOString();
+const isoQuando = (d) => (!d ? '' : /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00:00-03:00` : d);
 const leads = [];
 for (const item of brutos) {
   const { score, motivos } = pontuar(item);
@@ -93,7 +96,7 @@ for (const item of brutos) {
     uf: item.uf || '',
     titulo: item.titulo,
     trecho: (item.texto || item.trecho || '').replace(/\s+/g, ' ').slice(0, 280),
-    quando: item.data,
+    quando: isoQuando(item.data || item.quando),
     idade: item.idade,
     status: item.status,
     url: item.url,

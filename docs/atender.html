@@ -101,11 +101,11 @@
   const openBtn = document.getElementById('openApp');
 
   const q = code ? ('?c=' + code) : (prefix ? ('?p=' + prefix) : '');
-  const appUrl = 'suporteml://conectar' + q;
-  const intentUrl = 'intent://conectar' + q + '#Intent;scheme=suporteml;package=com.suporteml.app;end';
-  openBtn.href = appUrl;
-  openBtn.setAttribute('data-app', appUrl);
-  openBtn.setAttribute('data-intent', intentUrl);
+  const httpsUrl = location.origin + location.pathname.replace('atender.html', 'app') + q;
+  const schemeUrl = 'suporteml://conectar' + q;
+  openBtn.href = httpsUrl;
+  openBtn.setAttribute('data-app', httpsUrl);
+  openBtn.setAttribute('data-intent', '');
 
   if (code) {
     codeEl.innerHTML = code.slice(0,3) + ' ' + code.slice(3) + '<small>CÓDIGO DO ATENDIMENTO</small>';
@@ -143,6 +143,8 @@
     dlBtn.href = 'iphone.html' + (prefix ? ('?p=' + prefix) : (code ? ('?c=' + code) : ''));
     dlBtn.removeAttribute('download');
     dlNote.textContent = 'O iPhone não instala APK. Siga o passo a passo, volte para esta página e toque em “Abrir o aplicativo”.';
+    openBtn.href = schemeUrl;
+    openBtn.setAttribute('data-app', schemeUrl);
   } else {
     badge.textContent = '💻 Abra este link no celular';
     dlBtn.innerHTML = 'Baixar para Android<small>ou abra no iPhone para instruções</small>';

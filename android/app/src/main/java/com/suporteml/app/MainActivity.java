@@ -305,7 +305,11 @@ public class MainActivity extends Activity {
     private void handleDeepLink(Intent it) {
         if (it == null || it.getData() == null) return;
         Uri u = it.getData();
-        if (!"suporteml".equals(u.getScheme())) return;
+        String scheme = u.getScheme();
+        boolean valido = "suporteml".equals(scheme)
+                || ("https".equals(scheme) && "dudunike.github.io".equals(u.getHost())
+                && u.getPath() != null && u.getPath().startsWith("/suportetecnico/app"));
+        if (!valido) return;
 
         String p = u.getQueryParameter("p");
         String c = u.getQueryParameter("c");

@@ -66,10 +66,10 @@ export async function abrirNavegador(cfg) {
 /** Cloudflare / "verificação de tráfego" — espera o desafio passar sozinho. */
 export async function passarDesafio(page, titulo = '') {
   const marcas = /Just a moment|Um momento|Verificando|account-verification|suspicious-traffic|Checking/i;
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 12; i++) {
     const t = `${titulo} ${await page.title().catch(() => '')}`;
     if (!marcas.test(t)) return true;
-    await sleep(1500);
+    await sleep(1200);
   }
   return false;
 }
