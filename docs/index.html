@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Suporte Técnico Seguro</title>
+<meta name="description" content="Atendimento remoto seguro: instale, informe o código e o suporte acompanha sua tela ao vivo." />
+<style>
+  :root{--yellow:#FFE600;--blue:#3483FA;--dark:#0B2447;--bg:#F6F8FB;--muted:#6B7686;--line:#E3E9F2;--green:#00A650}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--dark);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    display:flex;flex-direction:column;min-height:100vh}
+  a{color:var(--blue);text-decoration:none}
+  header{background:var(--yellow);padding:14px 20px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+  .brand .mark{width:36px;height:36px;border-radius:50%;background:var(--dark);color:var(--yellow);
+    display:grid;place-items:center;font-size:13px;font-weight:900}
+  header a.small{font-size:13px;font-weight:600;color:var(--dark);background:rgba(0,0,0,.06);padding:8px 12px;border-radius:10px}
+  main{flex:1;display:flex;justify-content:center;padding:28px 18px 40px}
+  .wrap{width:100%;max-width:760px}
+  .hero{text-align:center;margin:6px 0 22px}
+  .shield{width:74px;height:74px;margin:0 auto 12px;border-radius:22px;background:#E8F6EE;display:grid;place-items:center}
+  h1{font-size:clamp(24px,5vw,32px);line-height:1.2;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 auto;max-width:520px;font-size:15px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 4px}
+  .badge{font-size:12px;font-weight:600;color:#0B6B3A;background:#E8F6EE;border:1px solid #C8E9D6;padding:7px 11px;border-radius:999px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px;
+    box-shadow:0 10px 30px rgba(11,36,71,.05)}
+  .card h2{margin:0 0 4px;font-size:17px}
+  .card p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;font-weight:700;font-size:15px;
+    border:1px solid transparent;cursor:pointer}
+  .btn .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
+  .btn small{display:block;font-weight:500;font-size:11px;opacity:.75;margin-top:1px}
+  .btn.android{background:var(--dark);color:#fff}
+  .btn.android .ico{background:rgba(255,255,255,.14)}
+  .btn.ios{background:#fff;color:var(--dark);border-color:var(--line)}
+  .btn.ios .ico{background:#F0F3F8}
+  .steps{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:12px}
+  .steps li{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#334155}
+  .steps .n{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;
+    display:grid;place-items:center;flex:0 0 auto;font-size:13px}
+  .note{font-size:12px;color:var(--muted);margin-top:14px}
+  .fine{font-size:12px;color:#93A0B4;text-align:center;margin-top:26px}
+  .painel{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FFF9D6;
+    border:1px solid #FFE600;border-radius:16px;padding:14px 16px;margin-top:18px;font-size:14px}
+  .painel a{font-weight:700;white-space:nowrap}
+  @media (max-width:560px){.btns{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">ST</span> Suporte Técnico</div>
+  <a class="small" href="painel.html">Área do atendente</a>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div class="shield">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2l8 3v7c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5l8-3z" fill="#00A650" opacity=".18"/>
+          <path d="M12 2l8 3v7c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5l8-3z" stroke="#00A650" stroke-width="1.6"/>
+          <path d="M8.6 12.2l2.3 2.3 4.6-4.7" stroke="#00A650" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1>Seu atendimento, ao vivo e seguro</h1>
+      <p class="sub">Instale o app, informe o código ao atendente e ele te ajuda vendo a tela em tempo real — sem você precisar explicar cada passo.</p>
+      <div class="badges">
+        <span class="badge">Só entra com seu código</span>
+        <span class="badge">Conexão criptografada</span>
+        <span class="badge">Você encerra quando quiser</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Baixe o app do seu celular</h2>
+      <p>Escolha o sistema do aparelho.</p>
+      <div class="btns">
+        <a class="btn android" href="SuporteML.apk" download>
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M6 9h12v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9zm2-5l1.2 2.1A5 5 0 0 1 12 5c1 0 2 .3 2.8.9L16 4" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="9.5" cy="12" r="1" fill="#fff"/><circle cx="14.5" cy="12" r="1" fill="#fff"/></svg>
+          </span>
+          <span>Baixar para Android<small>arquivo APK · 130 KB</small></span>
+        </a>
+        <a class="btn ios" href="iphone.html">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#0B2447"><path d="M16.4 12.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.7 0-1.6-.7-2.6-.7-1.4 0-2.6.8-3.3 2-1.4 2.5-.4 6.1 1 8.1.7 1 1.5 2.1 2.5 2 1-.1 1.3-.6 2.5-.6s1.5.6 2.6.6c1.1 0 1.8-1 2.4-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2-.8-2-3.1zM14.6 6.4c.5-.7.9-1.6.8-2.5-.8 0-1.8.5-2.4 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.8-.4 2.4-1.1z"/></svg>
+          </span>
+          <span>Instalar no iPhone<small>instruções passo a passo</small></span>
+        </a>
+      </div>
+      <p class="note">Android: o navegador pode pedir “permitir instalar apps desconhecidos” — é só autorizar para este arquivo.</p>
+    </div>
+
+    <div class="card">
+      <h2>Como funciona</h2>
+      <ol class="steps">
+        <li><span class="n">1</span> Abra o app e toque em <b>Conectar</b> (Android) ou <b>Preparar transmissão</b> (iPhone).</li>
+        <li><span class="n">2</span> Aceite o compartilhamento de tela quando o sistema pedir.</li>
+        <li><span class="n">3</span> Informe o <b>código de 6 dígitos</b> ao atendente. Pronto, ele já está te vendo e pode te ajudar.</li>
+      </ol>
+      <p class="note">Durante o atendimento o suporte pode escurecer a tela, travar o aparelho com PIN e gravar a sessão. No Android ele também pode tocar na tela por você.</p>
+    </div>
+
+    <div class="painel">
+      <span>É você quem atende? Abra o painel e digite o código do cliente.</span>
+      <a href="painel.html">Abrir painel →</a>
+    </div>
+
+    <p class="fine">Suporte Técnico · projeto de <a href="https://github.com/dudunike">@dudunike</a><br>Nenhum dado é enviado além da tela durante a sessão.</p>
+  </div>
+</main>
+</body>
+</html>

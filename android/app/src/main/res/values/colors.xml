@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ml_yellow">#FFE600</color>
+    <color name="ml_blue">#3483FA</color>
+    <color name="ml_dark">#0B2447</color>
+    <color name="bg">#F2F5F9</color>
+</resources>

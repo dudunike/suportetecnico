@@ -1,0 +1,37 @@
+name: iOS build (IPA)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar projeto
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Compilar (sem assinatura)
+        working-directory: ios
+        run: |
+          xcodebuild -project SuporteML.xcodeproj \
+            -scheme SuporteML -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build
+
+      - name: Empacotar IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/SuporteML.app out/Payload/
+          cd out && zip -r SuporteML-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuporteML-ipa
+          path: out/SuporteML-unsigned.ipa

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Instalar no iPhone · Suporte Técnico</title>
+<style>
+  :root{--yellow:#FFE600;--blue:#3483FA;--dark:#0B2447;--bg:#F6F8FB;--muted:#6B7686;--line:#E3E9F2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  header{background:var(--yellow);padding:14px 20px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+  .brand .mark{width:36px;height:36px;border-radius:50%;background:var(--dark);color:var(--yellow);display:grid;place-items:center;font-size:13px;font-weight:900}
+  header a{font-size:13px;color:var(--dark);font-weight:600}
+  main{max-width:720px;margin:0 auto;padding:26px 18px 50px}
+  h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+  .card h2{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:#334155;font-size:14px}
+  ol{padding-left:20px;margin:8px 0 0}
+  ol li{margin-bottom:8px;font-size:14px}
+  .warn{background:#FFF9D6;border-color:#FFE600}
+  .muted{color:var(--muted);font-size:12px;margin-top:14px}
+  a.btn{display:block;text-align:center;background:var(--blue);color:#fff;font-weight:700;
+    padding:15px;border-radius:14px;margin-top:16px;text-decoration:none}
+  code{background:#F0F3F8;padding:2px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">ST</span> Suporte Técnico</div>
+  <a href="index.html">← Voltar</a>
+</header>
+
+<main>
+  <h1>Instalação no iPhone</h1>
+  <p class="sub">O iPhone não aceita instalar app por link direto como o Android. Escolha uma das vias abaixo.</p>
+
+  <div class="card warn">
+    <h2>Antes de tudo</h2>
+    <p>O app precisa ser <b>assinado com uma conta Apple</b>. Quem publica (o suporte) faz isso uma vez: TestFlight para distribuição oficial, ou AltStore/Sideloadly para uso imediato com o seu iPhone conectado a um computador.</p>
+  </div>
+
+  <div class="card">
+    <h2>Opção A — TestFlight (mais fácil para o cliente)</h2>
+    <p>O suporte publica a versão de testes no TestFlight e envia o link de convite.</p>
+    <ol>
+      <li>Instale o <b>TestFlight</b> na App Store.</li>
+      <li>Abra o link de convite que o atendente mandar.</li>
+      <li>Toque em <b>Aceitar</b> e depois em <b>Instalar</b>.</li>
+      <li>Abra o app e siga as instruções da tela.</li>
+    </ol>
+    <p class="muted">O link de convite é enviado pelo atendente (o app ainda não está publicado na App Store).</p>
+  </div>
+
+  <div class="card">
+    <h2>Opção B — AltStore / Sideloadly (com um computador)</h2>
+    <ol>
+      <li>No computador, instale o <b>Sideloadly</b> (Windows/Mac) ou o <b>AltStore</b>.</li>
+      <li>Baixe o arquivo do app (<code>.ipa</code>) que o suporte enviar.</li>
+      <li>Conecte o iPhone por cabo, arraste o <code>.ipa</code> e informe seu Apple ID.</li>
+      <li>No iPhone: <b>Ajustes → Geral → VPN e Gerenciamento de Dispositivos</b> e confie no perfil.</li>
+      <li>Abra o app. Se pedir, ative o <b>Modo Desenvolvedor</b> em Ajustes → Privacidade e Segurança.</li>
+    </ol>
+    <p class="muted">Com Apple ID comum a instalação vale 7 dias e precisa ser renovada. Com conta de desenvolvedor, vale 1 ano.</p>
+  </div>
+
+  <div class="card">
+    <h2>Usando o app no iPhone</h2>
+    <ol>
+      <li>Abra o app e toque em <b>Preparar transmissão</b>.</li>
+      <li>Abra a <b>Central de Controle</b> (deslize do canto superior direito).</li>
+      <li>Toque e segure o botão de gravação e escolha <b>Suporte Técnico</b>.</li>
+      <li>Toque em <b>Iniciar transmissão</b> e informe o código ao atendente.</li>
+    </ol>
+    <p class="muted">No iPhone o atendente vê e grava a tela, escurece/trava o aparelho e envia textos para colar. Toque remoto não é permitido pelo iOS.</p>
+    <a class="btn" href="painel.html">Já tenho o código — abrir painel</a>
+  </div>
+</main>
+</body>
+</html>

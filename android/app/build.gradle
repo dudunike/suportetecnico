@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+def serverUrl = project.hasProperty('serverUrl') ? project.property('serverUrl') : ''
+
+android {
+    namespace 'com.suporteml.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.suporteml.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        buildConfigField "String", "SERVER_URL", "\"${serverUrl}\""
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("suporte-ml.jks")
+            storePassword "suporte2026"
+            keyAlias "suporteml"
+            keyPassword "suporte2026"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
+}

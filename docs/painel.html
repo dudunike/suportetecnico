@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Painel · Suporte Técnico</title>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+  :root{
+    --bg:#0B1018; --panel:#121A26; --panel2:#0E1520; --line:#1E2939;
+    --txt:#E8EEF7; --muted:#8A9AB0; --yellow:#FFE600; --blue:#3483FA;
+    --green:#22C55E; --red:#EF4444; --amber:#F59E0B;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 20% -10%, #16243a 0%, var(--bg) 55%);
+    color:var(--txt); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+  header{
+    display:flex; align-items:center; gap:14px; padding:12px 18px;
+    border-bottom:1px solid var(--line); background:rgba(11,16,24,.85); backdrop-filter:blur(8px);
+    flex:0 0 auto; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-right:auto}
+  .logo{
+    width:34px;height:34px;border-radius:50%;background:var(--yellow);
+    display:grid;place-items:center;color:#0B2447;font-weight:900;font-size:13px;letter-spacing:.5px;
+  }
+  .brand h1{font-size:15px;margin:0;font-weight:700}
+  .brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--panel)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .pill.online .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .pill.wait .dot{background:var(--amber)}
+  .pill.off .dot{background:var(--red)}
+  .codebox{display:flex;gap:8px;align-items:center}
+  .codebox input{
+    width:130px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--txt);font-size:15px;letter-spacing:.18em;text-align:center;font-weight:700;
+  }
+  .codebox input:focus{outline:none;border-color:var(--blue)}
+  button{
+    font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);
+    padding:9px 14px;border-radius:10px;cursor:pointer;transition:.15s;user-select:none;
+  }
+  button:hover{border-color:#33475f;background:#172231}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+  button.primary:hover{filter:brightness(1.08)}
+  button.active{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.55);color:#8ff0b0}
+  button.warn.active{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55);color:#ffa3a3}
+  main{flex:1 1 auto;display:flex;min-height:0}
+  .viewer{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;padding:16px;gap:10px}
+  .ios-banner{
+    display:none;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:12px;
+    background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.40);color:#ffd79a;flex:0 0 auto;
+  }
+  .ios-banner.show{display:flex}
+  .stage{
+    flex:1 1 auto;min-height:0;border-radius:16px;border:1px solid var(--line);
+    background:#05080d;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+  }
+  #screen{height:100%;width:auto;max-width:100%;display:none;cursor:crosshair;touch-action:none}
+  #screen.show{display:block}
+  .waiting{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+  .waiting.hidden{display:none}
+  .waiting .spinner{width:34px;height:34px;border-radius:50%;border:3px solid #223047;border-top-color:var(--yellow);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .waiting h2{margin:0;font-size:16px}
+  .waiting p{margin:0;color:var(--muted);font-size:13px;max-width:360px}
+  .meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:0 4px;flex:0 0 auto}
+  .meta b{color:var(--txt);font-weight:600}
+  .rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  aside{
+    flex:0 0 320px;border-left:1px solid var(--line);background:rgba(18,26,38,.6);
+    padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;
+  }
+  .group h3{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .group button{width:100%;padding:10px 8px;font-size:13px;text-align:center}
+  .pinrow{display:flex;gap:8px;margin-top:8px}
+  .pinrow input{
+    width:88px;text-align:center;letter-spacing:.25em;font-weight:700;background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:9px;font-size:15px;
+  }
+  .pinrow input:focus{outline:none;border-color:var(--blue)}
+  .textrow{display:flex;gap:8px;margin-top:8px}
+  .textrow input{
+    flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--txt);padding:9px 11px;font:inherit;
+  }
+  .textrow input:focus{outline:none;border-color:var(--blue)}
+  .hint{font-size:11px;color:#66768c;margin-top:6px}
+  #toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:#1B2433;border:1px solid #2B3A50;color:var(--txt);padding:10px 16px;border-radius:12px;
+    font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width: 900px){
+    main{flex-direction:column;overflow-y:auto}
+    body{overflow:auto;height:auto}
+    .viewer{padding:10px;flex:0 0 auto}
+    .stage{height:56vh}
+    aside{flex:0 0 auto;border-left:none;border-top:1px solid var(--line)}
+    header{padding:10px 12px;gap:10px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">ML</div>
+    <div>
+      <h1>Suporte Técnico</h1>
+      <small>Painel do atendente</small>
+    </div>
+  </div>
+  <div class="pill off" id="statusPill"><span class="dot"></span><span id="statusText">Desconectado</span></div>
+  <div class="codebox">
+    <input id="codeInput" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off" />
+    <button class="primary" id="connectBtn">Conectar</button>
+    <button id="disconnectBtn" title="Encerrar sessão">Sair</button>
+  </div>
+</header>
+
+<main>
+  <section class="viewer">
+    <div class="ios-banner" id="iosBanner">📱 <span>iPhone conectado: a tela é só visualização ao vivo. O iOS não aceita toque remoto — use o <b>teclado</b> (o texto vai para a área de transferência do cliente, ele cola), <b>escurecer</b> e <b>travar</b>.</span></div>
+    <div class="stage" id="stage">
+      <canvas id="screen"></canvas>
+      <div class="waiting" id="waiting">
+        <div class="spinner"></div>
+        <h2 id="waitTitle">Conecte-se a um aparelho</h2>
+        <p id="waitText">Peça o código de 6 dígitos exibido no aplicativo do cliente e digite acima.</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span id="mDevice">Aparelho: —</span>
+      <span>Resolução: <b id="mRes">—</b></span>
+      <span>FPS: <b id="mFps">0</b></span>
+      <span>Taxa: <b id="mKbps">0 KB/s</b></span>
+      <span>Bateria: <b id="mBattery">—</b></span>
+      <span id="mRec" style="display:none"><span class="rec-dot"></span>Gravando <b id="mRecTime">00:00</b></span>
+    </div>
+  </section>
+
+  <aside>
+    <div class="group">
+      <h3>Navegação</h3>
+      <div class="grid3">
+        <button data-key="back">◀ Voltar</button>
+        <button data-key="home">⌂ Início</button>
+        <button data-key="recents">▣ Recentes</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Tela do cliente</h3>
+      <div class="grid2">
+        <button id="btnDarkToggle">🌙 Tela escura</button>
+        <button id="btnLockToggle">🔒 Travar tela</button>
+      </div>
+      <div class="pinrow">
+        <input id="pinInput" maxlength="4" inputmode="numeric" placeholder="PIN" value="1234" />
+        <button id="btnLockApply" class="primary" style="flex:1">Aplicar trava</button>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <button id="btnScreenOff" class="warn">⏻ Desligar tela</button>
+        <button id="btnUnlock">Desbloquear</button>
+      </div>
+      <div class="hint">Tela escura: o cliente não vê nada, mas você continua vendo a tela dele. Travar: bloqueia o aparelho com o PIN acima.</div>
+    </div>
+
+    <div class="group">
+      <h3>Gravação</h3>
+      <div class="grid2">
+        <button id="btnRec" class="primary">⏺ Gravar</button>
+        <button id="btnMic" class="active">🎙 Microfone</button>
+      </div>
+      <div class="hint">As gravações ficam salvas no aparelho do cliente e podem ser enviadas pelo app.</div>
+    </div>
+
+    <div class="group">
+      <h3>Teclado</h3>
+      <div class="textrow">
+        <input id="textInput" placeholder="Digite para o cliente..." />
+        <button id="btnSendText">Enviar</button>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <button id="btnEnter">⏎ Enter</button>
+        <button id="btnRefresh">↻ Atualizar</button>
+      </div>
+      <div class="hint" id="kbdHint">Toque no campo de texto no aparelho antes de enviar.</div>
+    </div>
+  </aside>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const canvas = $('screen'), ctx = canvas.getContext('2d', {alpha:false});
+  const waiting = $('waiting');
+  const statusPill = $('statusPill'), statusText = $('statusText');
+
+  let client = null, code = '', wantConnected = false, topicBase = '';
+  let peerOnline = false, busy = false, platform = '';
+  let frames = 0, bytes = 0;
+  let recStart = 0, recTimer = null;
+  let state = {acc:true, over:true, mic:true, rec:false, dark:false, locked:false};
+
+  const saved = localStorage.getItem('sup_code');
+  if (saved) $('codeInput').value = saved;
+  const urlCode = new URLSearchParams(location.search).get('code');
+  if (urlCode) $('codeInput').value = urlCode;
+
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function setStatus(mode, text){
+    statusPill.className = 'pill ' + mode;
+    statusText.textContent = text;
+  }
+
+  function connect(c){
+    c = String(c || '').replace(/\D/g, '').slice(0, 6);
+    if (c.length < 4) { toast('Digite o código de 6 dígitos'); return; }
+    code = c;
+    topicBase = 'supml/' + c;
+    localStorage.setItem('sup_code', c);
+    $('codeInput').value = c;
+    wantConnected = true;
+    disconnect();
+    setStatus('wait', 'Conectando…');
+
+    client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+      clientId: 'a' + c + Math.random().toString(16).slice(2, 8),
+      clean: true,
+      reconnectPeriod: 3000,
+      keepalive: 30,
+      connectTimeout: 12000,
+      will: { topic: topicBase + '/presence', payload: '{"online":false}', qos: 1, retain: true }
+    });
+
+    client.on('connect', () => {
+      if (!wantConnected) return;
+      setStatus('wait', 'Aguardando aparelho');
+      client.subscribe([
+        topicBase + '/state',
+        topicBase + '/video',
+        topicBase + '/presence',
+        topicBase + '/note'
+      ], {qos: 1});
+      client.publish(topicBase + '/presence', '{"online":true}', {qos: 1, retain: true});
+      showWaiting('Aguardando o aparelho', 'Peça ao cliente para abrir o app e conectar. O código já está preparado.');
+    });
+
+    client.on('message', (topic, payload) => {
+      if (topic.endsWith('/video')) { handleFrame(payload); return; }
+      const text = payload.toString();
+      if (topic.endsWith('/presence')) {
+        let p = {}; try { p = JSON.parse(text); } catch(e){}
+        onPeer(p.online === true);
+        return;
+      }
+      if (topic.endsWith('/note')) {
+        try { toast(JSON.parse(text).text || ''); } catch(e){}
+        return;
+      }
+      let m = {}; try { m = JSON.parse(text); } catch(e){ return; }
+      if (m.t === 'state' || m.t === 'hello') handleMsg(m);
+    });
+
+    client.on('close', () => { if (wantConnected) setStatus('off', 'Reconectando…'); });
+    client.on('offline', () => { if (wantConnected) setStatus('off', 'Sem conexão'); });
+  }
+
+  function disconnect(){
+    if (client) { try { client.end(true); } catch(e){} client = null; }
+  }
+
+  function send(obj){
+    if (client && client.connected) client.publish(topicBase + '/cmd', JSON.stringify(obj), {qos: 1});
+  }
+
+  function onPeer(online){
+    peerOnline = online;
+    if (online) {
+      setStatus('online', 'Ao vivo');
+      send({t:'info'});
+    } else {
+      setStatus('wait', 'Aparelho desconectado');
+      showWaiting('Aparelho desconectado', 'Peça ao cliente para abrir o aplicativo novamente.');
+    }
+  }
+
+  function handleMsg(m){
+    if (m.platform) platform = m.platform;
+    $('iosBanner').classList.toggle('show', platform === 'ios');
+    $('kbdHint').textContent = platform === 'ios'
+      ? 'No iPhone o texto vai para a área de transferência — o cliente cola onde precisar.'
+      : 'Toque no campo de texto no aparelho antes de enviar.';
+    if (m.device) $('mDevice').textContent = 'Aparelho: ' + m.device;
+    applyState(m);
+  }
+
+  function applyState(s){
+    state = Object.assign({}, state, s);
+    $('mRes').textContent = (s.fw && s.fh) ? (s.fw + '×' + s.fh) : (s.w ? s.w + '×' + s.h : '—');
+    $('mBattery').textContent = (s.battery >= 0 ? s.battery + '%' : '—');
+    $('btnDarkToggle').classList.toggle('active', !!s.dark);
+    $('btnLockToggle').classList.toggle('active', !!s.locked);
+    $('btnMic').classList.toggle('active', !!s.mic);
+    $('btnRec').classList.toggle('primary', !s.rec);
+    $('btnRec').textContent = s.rec ? '⏹ Parar gravação' : '⏺ Gravar';
+    $('mRec').style.display = s.rec ? 'inline' : 'none';
+    if (s.rec) startRecTimer(); else stopRecTimer();
+    if (s.acc === false && platform !== 'ios') toast('Acessibilidade desativada no aparelho — controle indisponível');
+    if (s.over === false && (s.dark || s.locked)) toast('Sobreposição bloqueada no aparelho');
+  }
+
+  function startRecTimer(){
+    if (recTimer) return;
+    recStart = Date.now();
+    recTimer = setInterval(() => {
+      const s = Math.floor((Date.now() - recStart) / 1000);
+      $('mRecTime').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+    }, 500);
+  }
+  function stopRecTimer(){
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    $('mRecTime').textContent = '00:00';
+  }
+
+  function showWaiting(title, text){
+    waiting.classList.remove('hidden');
+    if (title) $('waitTitle').textContent = title;
+    if (text) $('waitText').textContent = text;
+  }
+
+  async function handleFrame(payload){
+    if (busy) return;
+    busy = true;
+    try {
+      frames++;
+      const u8 = payload instanceof Uint8Array ? payload : new Uint8Array(payload);
+      bytes += u8.byteLength;
+      if (u8[0] !== 1) { busy = false; return; }
+      const w = (u8[1] << 8) | u8[2];
+      const h = (u8[3] << 8) | u8[4];
+      const blob = new Blob([u8.subarray(5)], {type:'image/jpeg'});
+      const bmp = await createImageBitmap(blob);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      ctx.drawImage(bmp, 0, 0, w, h);
+      bmp.close();
+      canvas.classList.add('show');
+      waiting.classList.add('hidden');
+    } catch (e) {
+      /* frame corrompido */
+    }
+    busy = false;
+  }
+
+  setInterval(() => {
+    $('mFps').textContent = frames; frames = 0;
+    $('mKbps').textContent = Math.round(bytes / 1024) + ' KB/s';
+    bytes = 0;
+  }, 1000);
+
+  function mapPoint(clientX, clientY){
+    const r = canvas.getBoundingClientRect();
+    let x = (clientX - r.left) / r.width;
+    let y = (clientY - r.top) / r.height;
+    x = Math.max(0, Math.min(1, x));
+    y = Math.max(0, Math.min(1, y));
+    return { x: Math.round(x * canvas.width), y: Math.round(y * canvas.height) };
+  }
+
+  let down = null;
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button === 2) return;
+    down = {x:e.clientX, y:e.clientY, t:Date.now()};
+    try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    const dist = Math.hypot(dx, dy);
+    const p1 = mapPoint(down.x, down.y);
+    const p2 = mapPoint(e.clientX, e.clientY);
+    if (dist < 12) send({t:'tap', x:p1.x, y:p1.y});
+    else send({t:'swipe', x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, ms:Math.min(900, Math.max(120, Date.now()-down.t))});
+    down = null;
+  });
+  canvas.addEventListener('contextmenu', e => { e.preventDefault(); send({t:'key', action:'back'}); });
+  canvas.addEventListener('pointercancel', () => { down = null; });
+
+  document.querySelectorAll('[data-key]').forEach(b => {
+    b.addEventListener('click', () => send({t:'key', action:b.dataset.key}));
+  });
+
+  $('btnDarkToggle').addEventListener('click', () => send({t:'dark', on: !state.dark}));
+  $('btnLockToggle').addEventListener('click', () => send({t:'lock', on: !state.locked, pin: ($('pinInput').value || '1234')}));
+  $('btnLockApply').addEventListener('click', () => {
+    const pin = ($('pinInput').value || '1234').replace(/\D/g,'');
+    if (pin.length < 4) { toast('PIN precisa de 4 dígitos'); return; }
+    send({t:'lock', on:true, pin});
+    toast('Tela travada com PIN ' + pin);
+  });
+  $('btnUnlock').addEventListener('click', () => {
+    send({t:'lock', on:false, pin: pinValue()});
+    send({t:'dark', on:false});
+  });
+  function pinValue(){ return ($('pinInput').value || '1234').replace(/\D/g,''); }
+  $('btnScreenOff').addEventListener('click', () => send({t:'screenoff'}));
+  $('btnRec').addEventListener('click', () => send({t:'rec', on: !state.rec}));
+  $('btnMic').addEventListener('click', () => send({t:'mic', on: !state.mic}));
+  $('btnSendText').addEventListener('click', () => {
+    const v = $('textInput').value;
+    if (v) send({t:'text', value:v});
+  });
+  $('textInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const v = $('textInput').value; if (v) send({t:'text', value:v}); }
+  });
+  $('btnEnter').addEventListener('click', () => send({t:'enter'}));
+  $('btnRefresh').addEventListener('click', () => send({t:'info'}));
+  $('connectBtn').addEventListener('click', () => connect($('codeInput').value));
+  $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') connect($('codeInput').value); });
+  $('disconnectBtn').addEventListener('click', () => {
+    wantConnected = false;
+    if (client) client.publish(topicBase + '/presence', '{"online":false}', {qos:1, retain:true});
+    disconnect();
+    peerOnline = false;
+    setStatus('off', 'Desconectado');
+    canvas.classList.remove('show');
+    showWaiting('Desconectado', 'Digite um código e clique em Conectar.');
+  });
+
+  if ($('codeInput').value) connect($('codeInput').value);
+})();
+</script>
+</body>
+</html>
