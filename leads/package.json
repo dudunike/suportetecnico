@@ -1,0 +1,15 @@
+{
+  "name": "leads-suporte-ml",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Coletor de pedidos de suporte do Mercado Livre (Reclame Aqui / X) com painel de contato",
+  "scripts": {
+    "login": "node login.mjs",
+    "coletar": "node collect.mjs",
+    "painel": "start painel.html"
+  },
+  "dependencies": {
+    "playwright": "1.55.0"
+  }
+}

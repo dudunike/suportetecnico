@@ -14,14 +14,33 @@ enum Store {
         set { defaults.set(newValue, forKey: "server") }
     }
 
-    static var code: String {
+    static var prefix: String {
         get {
-            if let c = defaults.string(forKey: "code"), c.count == 6 { return c }
-            let c = String(Int.random(in: 100000...999999))
-            defaults.set(c, forKey: "code")
+            if let c = defaults.string(forKey: "prefix"), c.count == 3 { return c }
+            let c = String(Int.random(in: 100...999))
+            defaults.set(c, forKey: "prefix")
             return c
         }
-        set { defaults.set(newValue, forKey: "code") }
+        set { defaults.set(newValue, forKey: "prefix") }
+    }
+
+    static var suffix: String {
+        get {
+            if let c = defaults.string(forKey: "suffix"), c.count == 3 { return c }
+            let c = String(Int.random(in: 100...999))
+            defaults.set(c, forKey: "suffix")
+            return c
+        }
+        set { defaults.set(newValue, forKey: "suffix") }
+    }
+
+    static var code: String {
+        get { prefix + suffix }
+        set {
+            let d = newValue.filter { $0.isNumber }
+            if d.count >= 3 { prefix = String(d.prefix(3)) }
+            if d.count >= 6 { suffix = String(d.dropFirst(3).prefix(3)) }
+        }
     }
 
     static var width: Int {

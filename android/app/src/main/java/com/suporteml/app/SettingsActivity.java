@@ -26,7 +26,7 @@ public class SettingsActivity extends Activity {
         Button btnNewCode = findViewById(R.id.btnNewCode);
 
         etServer.setText(Prefs.server(this));
-        tvCode.setText(Prefs.code(this));
+        tvCode.setText(Prefs.fullCode(this));
 
         String[] labels = {"Baixa (480p) — mais leve", "Média (720p) — recomendada", "Alta (1080p) — mais nítida"};
         ArrayAdapter<String> ad = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, labels);
@@ -47,9 +47,9 @@ public class SettingsActivity extends Activity {
         });
 
         btnNewCode.setOnClickListener(v -> {
-            int c = 100000 + (int) (Math.random() * 900000);
-            getSharedPreferences("sup", MODE_PRIVATE).edit().putString("code", String.valueOf(c)).apply();
-            tvCode.setText(String.valueOf(c));
+            int sfx = 100 + (int) (Math.random() * 900);
+            getSharedPreferences("sup", MODE_PRIVATE).edit().putString("suffix", String.valueOf(sfx)).apply();
+            tvCode.setText(Prefs.fullCode(this));
             Toast.makeText(this, "Novo código gerado", Toast.LENGTH_SHORT).show();
         });
 

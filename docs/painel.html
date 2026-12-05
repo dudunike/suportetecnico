@@ -2,53 +2,57 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<link rel="icon" type="image/png" href="favicon.png" />
 <meta http-equiv="cache-control" content="no-cache, must-revalidate" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
 <title>Painel · Suporte Técnico</title>
-<script src="brand.js" defer></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="brand.js" defer></script>
 <style>
   :root{
     --bg:#0B1018; --panel:#121A26; --panel2:#0E1520; --line:#1E2939; --accent:#3483FA;
-    --txt:#E8EEF7; --muted:#8A9AB0; --yellow:#FFE600; --blue:#3483FA;
+    --txt:#E8EEF7; --muted:#8A9AB0; --yellow:#FFE600;
     --green:#22C55E; --red:#EF4444; --amber:#F59E0B;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{
-    margin:0; background:radial-gradient(1200px 600px at 20% -10%, #16243a 0%, var(--bg) 55%);
-    color:var(--txt); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    display:flex; flex-direction:column; height:100vh; overflow:hidden;
-  }
-  header{
-    display:flex; align-items:center; gap:12px; padding:10px 16px;
-    border-bottom:1px solid var(--line); background:rgba(11,16,24,.9); flex:0 0 auto; flex-wrap:wrap;
-  }
-  .brand{display:flex; align-items:center; gap:10px; margin-right:auto}
-  .logo{width:32px;height:32px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;color:#0B2447;font-weight:900;font-size:12px}
+  body{margin:0;background:radial-gradient(1200px 600px at 20% -10%, #16243a 0%, var(--bg) 55%);
+    color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);
+    background:rgba(11,16,24,.9);flex:0 0 auto;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .logo{width:32px;height:32px;border-radius:50%;background:var(--accent);display:grid;place-items:center;
+    color:#fff;font-weight:900;font-size:12px;overflow:hidden}
+  .logo img{width:100%;height:100%;object-fit:cover}
   .brand h1{font-size:14px;margin:0;font-weight:700}
   .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
-  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--panel)}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:12px;
+    font-weight:600;border:1px solid var(--line);background:var(--panel)}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
   .pill.online .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
   .pill.wait .dot{background:var(--amber)}
   .pill.off .dot{background:var(--red)}
-  button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:10px;cursor:pointer;transition:.15s}
+  button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);padding:9px 13px;
+    border-radius:10px;cursor:pointer;transition:.15s}
   button:hover{border-color:#33475f;background:#172231}
-  button:active{transform:translateY(1px)}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
   button.primary:hover{filter:brightness(1.08)}
   button.active{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.55);color:#8ff0b0}
   button.warn.active{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55);color:#ffa3a3}
-  button:disabled{opacity:.45;cursor:not-allowed}
+  .manual{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+  .manual input{width:118px;background:transparent;border:0;color:var(--txt);font-size:14px;letter-spacing:.18em;
+    text-align:center;font-weight:700;outline:none;padding:6px 2px}
+  .manual button{padding:7px 12px;font-size:12px;border-radius:9px}
   main{flex:1 1 auto;display:flex;min-height:0}
 
-  /* sessões */
-  .sessions{flex:0 0 250px;border-right:1px solid var(--line);background:rgba(14,21,32,.75);display:flex;flex-direction:column;min-height:0}
-  .sessions .top{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .sessions{flex:0 0 250px;border-right:1px solid var(--line);background:rgba(14,21,32,.75);display:flex;
+    flex-direction:column;min-height:0}
+  .sessions .top{padding:12px;border-bottom:1px solid var(--line)}
   .sessions .top h2{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .list{overflow-y:auto;flex:1;padding:8px;display:flex;flex-direction:column;gap:8px}
-  .srow{display:flex;gap:9px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;position:relative;align-items:center}
+  .srow{display:flex;gap:9px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);
+    cursor:pointer;position:relative;align-items:center}
   .srow:hover{border-color:#33475f}
   .srow.sel{border-color:var(--accent);background:#132033}
   .thumb{width:44px;height:78px;border-radius:8px;background:#05080d;flex:0 0 auto;overflow:hidden;border:1px solid #1b2635}
@@ -56,22 +60,25 @@
   .sinfo{min-width:0;flex:1}
   .scode{font-weight:700;font-size:14px;letter-spacing:.08em}
   .sdev{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snet{font-size:10px;color:#71829a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sstat{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);margin-top:3px}
   .sstat .dot{width:6px;height:6px}
   .sstat.on{color:#7ee2a0}.sstat.on .dot{background:var(--green)}
   .sstat.off .dot{background:#3c4a5e}
   .sstat.wait{color:#e0b24a}.sstat.wait .dot{background:var(--amber)}
   .sstat.ended{color:#e0b24a}.sstat.ended .dot{background:var(--amber)}
-  .sdel,.send,.sren{position:absolute;top:5px;width:20px;height:20px;padding:0;line-height:1;font-size:11px;border-radius:6px;display:none;place-items:center}
+  .sdel,.send,.sren{position:absolute;top:5px;width:20px;height:20px;padding:0;line-height:1;font-size:11px;
+    border-radius:6px;display:none;place-items:center}
   .sdel{right:5px}.send{right:30px}.sren{right:55px}
   .srow:hover .sdel,.srow:hover .send,.srow:hover .sren{display:grid}
-  .snet{font-size:10px;color:#71829a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .empty{color:#5a6a80;font-size:12px;text-align:center;padding:18px 8px;line-height:1.5}
 
-  .linkbox{padding:10px 12px;border-top:1px solid var(--line);display:none;flex-direction:column;gap:7px;background:rgba(10,15,23,.9)}
+  .linkbox{padding:10px 12px;border-top:1px solid var(--line);display:none;flex-direction:column;gap:7px;
+    background:rgba(10,15,23,.9)}
   .linkbox.show{display:flex}
   .linkbox .row{display:flex;gap:6px}
-  .linkbox input{flex:1;min-width:0;background:#0a111b;border:1px solid var(--line);border-radius:8px;color:#9fd0ff;padding:7px;font-size:11px}
+  .linkbox input{flex:1;min-width:0;background:#0a111b;border:1px solid var(--line);border-radius:8px;
+    color:#9fd0ff;padding:7px;font-size:11px}
   .linkbox .sm{font-size:11px;color:var(--muted)}
   .linkbox .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .linkbox button{padding:8px;font-size:12px}
@@ -79,54 +86,56 @@
   .qr.show{display:block}
   .qr img{display:block;width:132px;height:132px}
 
-  /* viewer */
   .viewer{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;padding:14px;gap:9px}
-  .ios-banner{display:none;gap:8px;padding:9px 11px;border-radius:10px;font-size:12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);color:#ffd79a}
+  .ios-banner{display:none;gap:8px;padding:9px 11px;border-radius:10px;font-size:12px;
+    background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);color:#ffd79a}
   .ios-banner.show{display:flex}
-  .stage{flex:1 1 auto;min-height:0;border-radius:14px;border:1px solid var(--line);background:#05080d;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .stage{flex:1 1 auto;min-height:0;border-radius:14px;border:1px solid var(--line);background:#05080d;
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
   #screen{height:100%;width:auto;max-width:100%;display:none;cursor:crosshair;touch-action:none}
   #screen.show{display:block}
-  .waiting{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+  .waiting{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;text-align:center;padding:24px}
   .waiting.hidden{display:none}
-  .waiting .spinner{width:32px;height:32px;border-radius:50%;border:3px solid #223047;border-top-color:var(--yellow);animation:spin 1s linear infinite}
+  .waiting .spinner{width:32px;height:32px;border-radius:50%;border:3px solid #223047;border-top-color:var(--yellow);
+    animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .waiting h2{margin:0;font-size:15px}
   .waiting p{margin:0;color:var(--muted);font-size:12px;max-width:340px}
-  .waitcode{font-family:ui-monospace,Menlo,monospace;font-size:38px;font-weight:800;letter-spacing:.14em;color:#fff;margin:4px 0 2px}
+  .waitcode{font-family:ui-monospace,Menlo,monospace;font-size:38px;font-weight:800;letter-spacing:.14em;color:#fff}
   .waitbtns{display:flex;gap:8px;margin-top:4px}
   .waitbtns button{padding:9px 14px;font-size:12px}
   .meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:0 3px}
   .meta b{color:var(--txt);font-weight:600}
-  .rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 1.2s infinite}
+  .rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;
+    animation:pulse 1.2s infinite}
   @keyframes pulse{50%{opacity:.25}}
 
-  /* controles */
-  aside.controls{flex:0 0 300px;border-left:1px solid var(--line);background:rgba(18,26,38,.6);padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+  aside.controls{flex:0 0 300px;border-left:1px solid var(--line);background:rgba(18,26,38,.6);padding:14px;
+    overflow-y:auto;display:flex;flex-direction:column;gap:14px}
   .group h3{margin:0 0 7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
   .group button{width:100%;padding:9px 6px;font-size:12px;text-align:center}
   .pinrow{display:flex;gap:7px;margin-top:7px}
-  .pinrow input{width:70px;text-align:center;letter-spacing:.2em;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px;font-size:14px}
+  .pinrow input{width:70px;text-align:center;letter-spacing:.2em;font-weight:700;background:var(--panel2);
+    border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px;font-size:14px}
   .pinrow button{flex:1;padding:8px;font-size:12px}
   .textrow{display:flex;gap:7px;margin-top:7px}
-  .textrow input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px 10px;font:inherit}
+  .textrow input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+    color:var(--txt);padding:8px 10px;font:inherit}
   .hint{font-size:10px;color:#66768c;margin-top:5px}
-  .manual{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
-  .manual input{width:118px;background:transparent;border:0;color:var(--txt);font-size:14px;letter-spacing:.18em;text-align:center;font-weight:700;outline:none;padding:6px 2px}
-  .manual button{padding:7px 12px;font-size:12px;border-radius:9px}  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);background:#1B2433;border:1px solid #2B3A50;color:var(--txt);padding:10px 15px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;text-align:center}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);background:#1B2433;
+    border:1px solid #2B3A50;color:var(--txt);padding:10px 15px;border-radius:11px;font-size:13px;opacity:0;
+    pointer-events:none;transition:.25s;z-index:50;max-width:80vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-  @media (max-width: 1100px){
-    .sessions{flex-basis:200px}
-    aside.controls{flex-basis:250px}
-  }
-  @media (max-width: 860px){
+  @media (max-width:1100px){.sessions{flex-basis:200px}aside.controls{flex-basis:250px}}
+  @media (max-width:860px){
     body{overflow:auto;height:auto}
     main{flex-direction:column}
     .viewer{order:1;padding:10px}
     .stage{height:52vh}
-    .sessions{order:2;flex:0 0 auto;border-right:none;border-top:1px solid var(--line);max-height:none}
+    .sessions{order:2;flex:0 0 auto;border-right:none;border-top:1px solid var(--line)}
     .sessions .list{flex-direction:row;overflow-x:auto}
     .srow{flex:0 0 190px}
     aside.controls{order:3;flex:0 0 auto;border-left:none;border-top:1px solid var(--line)}
@@ -140,29 +149,28 @@
     <div class="logo" data-brand="logo">ST</div>
     <div>
       <h1 data-brand="name">Suporte Técnico</h1>
-      <small>Central de atendimentos</small>
+      <small>Painel do atendente</small>
     </div>
   </div>
   <div class="pill off" id="statusPill"><span class="dot"></span><span id="statusText">Sem sessão</span></div>
+  <div class="manual">
+    <input id="codeInput" inputmode="numeric" maxlength="6" placeholder="Código do cliente" autocomplete="off" />
+    <button class="primary" id="connectCode">Conectar</button>
+  </div>
   <button id="brandBtn" title="Editar marca">🎨 Marca</button>
-  <div class="manual"><input id="codeInput" inputmode="numeric" maxlength="6" placeholder="Código do cliente" autocomplete="off" /><button class="primary" id="connectCode">Conectar</button></div>
   <button id="endAllBtn" class="warn">⏹ Encerrar todos</button>
   <button class="primary" id="newBtn">+ Novo atendimento</button>
 </header>
 
 <main>
   <section class="sessions">
-    <div class="top">
-      <h2>Atendimentos</h2>
-    </div>
+    <div class="top"><h2>Atendimentos</h2></div>
     <div class="list" id="list">
-      <div class="empty" id="empty">Nenhum atendimento. Clique em “Novo atendimento” e envie o link ao cliente.</div>
+      <div class="empty" id="empty">Nenhum atendimento. Clique em “Novo atendimento” e envie o link ao cliente, ou digite o código que ele informar.</div>
     </div>
     <div class="linkbox" id="linkbox">
       <span class="sm">Envie este link ao cliente:</span>
-      <div class="row">
-        <input id="linkInput" readonly />
-      </div>
+      <div class="row"><input id="linkInput" readonly /></div>
       <div class="btns">
         <button id="copyLink">Copiar link</button>
         <button id="waLink" class="primary">WhatsApp</button>
@@ -172,7 +180,7 @@
   </section>
 
   <section class="viewer">
-    <div class="ios-banner" id="iosBanner">📱 <span>iPhone conectado: somente visualização. Use o <b>teclado</b> (o texto vai para a área de transferência do cliente), <b>escurecer</b> e <b>travar</b>.</span></div>
+    <div class="ios-banner" id="iosBanner">📱 <span>iPhone conectado: somente visualização. Use o <b>teclado</b> (texto vai para a área de transferência), <b>escurecer</b> e <b>travar</b>.</span></div>
     <div class="stage">
       <canvas id="screen"></canvas>
       <div class="waiting" id="waiting">
@@ -197,9 +205,7 @@
   </section>
 
   <aside class="controls">
-    <div class="group">
-      <button id="btnEnd" class="warn" style="font-weight:700">⏹ Encerrar atendimento</button>
-    </div>
+    <div class="group"><button id="btnEnd" class="warn" style="font-weight:700">⏹ Encerrar atendimento</button></div>
     <div class="group">
       <h3>Navegação</h3>
       <div class="grid3">
@@ -208,7 +214,6 @@
         <button data-key="recents">▣ Recentes</button>
       </div>
     </div>
-
     <div class="group">
       <h3>Tela do cliente</h3>
       <div class="grid2">
@@ -225,16 +230,13 @@
       </div>
       <div class="hint">Tela escura: o cliente não vê nada, você continua vendo. Travar: bloqueia com o PIN.</div>
     </div>
-
     <div class="group">
       <h3>Gravação</h3>
       <div class="grid2">
         <button id="btnRec" class="primary">⏺ Gravar</button>
         <button id="btnMic" class="active">🎙 Microfone</button>
       </div>
-      <div class="hint">Fica salvo no aparelho do cliente; ele envia pelo app.</div>
     </div>
-
     <div class="group">
       <h3>Teclado</h3>
       <div class="textrow">
@@ -256,34 +258,50 @@
 (function(){
   const $ = id => document.getElementById(id);
   const WSS = 'wss://broker.emqx.io:8084/mqtt';
-  const STORE = 'sup_sessions';
+  const STORE = 'sup_sessions_v2';
   const canvas = $('screen'), ctx = canvas.getContext('2d', {alpha:false});
   const waiting = $('waiting');
 
-  /** code -> { code, status, device, platform, battery, lastFrame:Blob, el, thumbCtx, lastThumb, unread } */
-  const sessions = new Map();
+  const sessions = new Map(); // prefix(3) -> session
   let active = null;
   let client = null;
   let frames = 0, bytes = 0;
 
-  function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('show'),2500); }
-  function base(code){ return 'supml/' + code; }
-  function linkFor(code){ return location.origin + location.pathname.replace('painel.html','atender.html') + '?c=' + code + '&v=3'; }
-  function fmtCode(c){ return c.slice(0,3) + ' ' + c.slice(3); }
+  const p3 = c => String(c || '').slice(0,3);
+  const s3 = c => String(c || '').slice(3,6);
+  const tFor = c => 'supml/' + p3(c) + '/' + s3(c);
+  const tSub = p => 'supml/' + p + '/#';
 
-  function setPill(mode, text){ $('statusPill').className = 'pill ' + mode; $('statusText').textContent = text; }
+  function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('show'),2600); }
+  function setPill(mode, text){ $('statusPill').className='pill '+mode; $('statusText').textContent=text; }
+  function fmtCode(c){ return c ? (c.slice(0,3)+' '+c.slice(3)) : ''; }
+  function labelOf(s){ return s.code ? fmtCode(s.code) : (s.prefix + ' •••'); }
+  function linkFor(p){ return location.origin + location.pathname.replace('painel.html','atender.html') + '?p=' + p + '&v=4'; }
+
+  function beep(){
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      const ac = new C(), o = ac.createOscillator(), g = ac.createGain();
+      o.connect(g); g.connect(ac.destination); o.frequency.value = 920; g.gain.value = 0.06;
+      o.start(); o.stop(ac.currentTime + 0.12);
+    } catch(e) {}
+  }
 
   // ---------- persistência ----------
   function save(){
-    const arr = [...sessions.values()].map(s => ({code:s.code, device:s.device, platform:s.platform, created:s.created}));
+    const arr = [...sessions.values()].map(s => ({prefix:s.prefix, code:s.code||'', label:s.label||'', created:s.created}));
     localStorage.setItem(STORE, JSON.stringify(arr));
-    localStorage.setItem('sup_active', active || '');
+    localStorage.setItem('sup_active_v2', active || '');
   }
   function load(){
     let arr = [];
     try { arr = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch(e){}
-    (Array.isArray(arr) ? arr : []).slice(0, 20).forEach(s => { if (s && /^\d{6}$/.test(s.code)) addSession(s.code, s, false); });
-    const last = localStorage.getItem('sup_active');
+    (Array.isArray(arr) ? arr : []).slice(0,25).forEach(s => {
+      if (!s || !/^\d{3}$/.test(s.prefix)) return;
+      const sess = addSession(s.prefix, s, false);
+      if (s.code && /^\d{6}$/.test(s.code)) sess.code = s.code;
+    });
+    const last = localStorage.getItem('sup_active_v2');
     if (last && sessions.has(last)) select(last);
   }
 
@@ -296,8 +314,8 @@
     });
     client.on('connect', () => {
       sessions.forEach(s => {
-        subscribe(s.code);
-        client.publish(base(s.code) + '/cmd', '', { qos: 1, retain: true }); // limpa 'end' retido antigo
+        subscribe(s.prefix);
+        if (s.code) client.publish(tFor(s.code) + '/cmd', '', {qos:1, retain:true});
       });
       setPill('wait', 'Conectado ao broker');
     });
@@ -305,58 +323,47 @@
     client.on('close', () => setPill('off', 'Reconectando…'));
     return client;
   }
-  function topics(code){
-    return [base(code)+'/presence', base(code)+'/state', base(code)+'/hello', base(code)+'/video', base(code)+'/note'];
-  }
-  function subscribe(code){ if (client && client.connected) client.subscribe(topics(code), {qos:1}); }
-  function unsubscribe(code){ if (client && client.connected) client.unsubscribe(topics(code)); }
+  function subscribe(prefix){ if (client && client.connected) client.subscribe(tSub(prefix), {qos:1}); }
+  function unsubscribe(prefix){ if (client && client.connected) client.unsubscribe(tSub(prefix)); }
 
   function onMessage(topic, payload){
-    const m = topic.match(/^supml\/(\d{6})\/(presence|state|hello|video|note)$/);
+    const m = topic.match(/^supml\/(\d{3})\/(\d{3})\/(presence|state|hello|video|note)$/);
     if (!m) return;
-    const code = m[1], kind = m[2], s = sessions.get(code);
+    const prefix = m[1], suffix = m[2], kind = m[3];
+    const s = sessions.get(prefix);
     if (!s) return;
+    if (s.code && s.code.slice(3) !== suffix) return;
+    if (!s.code) {
+      s.code = prefix + suffix;
+      renderRow(s);
+      if (s.prefix === active) { $('linkInput').value = linkFor(s.prefix); updateWaiting(s); }
+      save();
+    }
     if (kind === 'video') { onVideo(s, payload); return; }
     let data = {}; try { data = JSON.parse(payload.toString()); } catch(e){}
     if (kind === 'presence') { setOnline(s, data.online === true); return; }
-    if (kind === 'note') { if (code === active) toast(data.text || ''); return; }
+    if (kind === 'note') { if (s.prefix === active) toast(data.text || ''); return; }
     onState(s, data);
-  }
-
-  function setOnline(s, online){
-    s.status = online ? 'on' : 'off';
-    renderRow(s);
-    if (s.code === active) {
-      if (online) { setPill('online', 'Ao vivo'); } else { setPill('wait', 'Aparelho desconectado'); }
-      updateWaiting(s);
-    }
-    if (online) send({t:'info'});
-  }
-
-  function beep(){
-    try {
-      const C = window.AudioContext || window.webkitAudioContext;
-      if (!C) return;
-      const ctx = new C();
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.connect(g); g.connect(ctx.destination);
-      o.frequency.value = 920;
-      g.gain.value = 0.06;
-      o.start();
-      o.stop(ctx.currentTime + 0.12);
-    } catch(e) {}
   }
 
   function touch(s){
     s.lastSeen = Date.now();
     if (s.status !== 'on' && s.status !== 'ended') {
-      s.status = 'on';
-      renderRow(s);
-      if (s.code === active) { setPill('online', 'Ao vivo'); updateWaiting(s); }
-      beep();
-      toast('Cliente conectado · ' + fmtCode(s.code));
+      s.status = 'on'; renderRow(s);
+      if (s.prefix === active) { setPill('online', 'Ao vivo'); updateWaiting(s); }
+      beep(); toast('Cliente conectado · ' + labelOf(s));
     }
+  }
+
+  function setOnline(s, online){
+    s.status = online ? 'on' : 'off';
+    if (online) touch(s);
+    renderRow(s);
+    if (s.prefix === active) {
+      if (online) setPill('online','Ao vivo'); else setPill('wait','Aparelho desconectado');
+      updateWaiting(s);
+    }
+    if (online) send({t:'info'}, s);
   }
 
   function onState(s, d){
@@ -371,7 +378,7 @@
     if (typeof d.rec === 'boolean') s.rec = d.rec;
     if (typeof d.mic === 'boolean') s.mic = d.mic;
     renderRow(s);
-    if (s.code === active) { applyMeta(s); updateWaiting(s); }
+    if (s.prefix === active) { applyMeta(s); updateWaiting(s); }
   }
 
   // ---------- vídeo ----------
@@ -380,26 +387,20 @@
     if (u8[0] !== 1) return null;
     return { u8, w: (u8[1]<<8)|u8[2], h: (u8[3]<<8)|u8[4] };
   }
-
   async function onVideo(s, payload){
-    const f = decode(payload);
-    if (!f) return;
+    const f = decode(payload); if (!f) return;
     touch(s);
     bytes += payload.byteLength;
-    if (s.code === active) {
+    if (s.prefix === active) {
       frames++;
       try {
         const bmp = await createImageBitmap(new Blob([f.u8.subarray(5)], {type:'image/jpeg'}));
         if (canvas.width !== f.w || canvas.height !== f.h) { canvas.width = f.w; canvas.height = f.h; }
-        ctx.drawImage(bmp, 0, 0, f.w, f.h);
-        bmp.close();
-        canvas.classList.add('show');
-        waiting.classList.add('hidden');
+        ctx.drawImage(bmp, 0, 0, f.w, f.h); bmp.close();
+        canvas.classList.add('show'); waiting.classList.add('hidden');
       } catch(e) {}
-    } else if (Date.now() - (s.lastThumb || 0) > 800) {
-      s.lastThumb = Date.now();
-      s.unread = true;
-      renderRow(s);
+    } else if (Date.now() - (s.lastThumb||0) > 800) {
+      s.lastThumb = Date.now(); s.unread = true; renderRow(s);
       try {
         const bmp = await createImageBitmap(new Blob([f.u8.subarray(5)], {type:'image/jpeg'}));
         if (s.thumbCtx) s.thumbCtx.drawImage(bmp, 0, 0, s.thumbCtx.canvas.width, s.thumbCtx.canvas.height);
@@ -409,7 +410,7 @@
   }
 
   function applyMeta(s){
-    $('mDevice').textContent = 'Aparelho: ' + (s.device || '—');
+    $('mDevice').textContent = 'Aparelho: ' + (s.label || s.device || '—');
     $('mRes').textContent = s.fw ? (s.fw + '×' + s.fh) : '—';
     $('mBattery').textContent = typeof s.battery === 'number' ? s.battery + '%' : '—';
     $('btnDarkToggle').classList.toggle('active', !!s.dark);
@@ -430,135 +431,139 @@
     $('mKbps').textContent = Math.round(bytes/1024) + ' KB/s'; bytes = 0;
     sessions.forEach(s => {
       if (s.status === 'on' && s.lastSeen && Date.now() - s.lastSeen > 9000) {
-        s.status = 'off';
-        renderRow(s);
-        if (s.code === active) { setPill('wait', 'Aparelho desconectado'); updateWaiting(s); }
+        s.status = 'off'; renderRow(s);
+        if (s.prefix === active) { setPill('wait','Aparelho desconectado'); updateWaiting(s); }
       }
     });
   }, 1000);
 
-  // ---------- sessões (UI) ----------
-  function addSession(code, presets, doSave = true){
-    if (sessions.has(code)) return sessions.get(code);
-    const s = { code, status:'wait', device:'', platform:'', label:'', os:'', net:'', battery:null, created: Date.now(), lastThumb: 0, unread: false };
+  // ---------- sessões ----------
+  function addSession(key, presets, doSave = true){
+    let prefix, code = '';
+    const d = String(key || '').replace(/\D/g,'');
+    if (d.length >= 6) { prefix = d.slice(0,3); code = d.slice(0,6); }
+    else if (d.length >= 3) { prefix = d.slice(0,3); }
+    else return null;
+    if (sessions.has(prefix)) {
+      const ex = sessions.get(prefix);
+      if (code) ex.code = code;
+      return ex;
+    }
+    const s = { prefix, code, status:'wait', device:'', platform:'', label:'', os:'', net:'',
+      battery:null, created: Date.now(), lastThumb: 0, unread: false };
     if (presets) Object.assign(s, presets);
+    s.prefix = prefix; s.code = code || '';
     s.el = document.createElement('div');
     s.el.className = 'srow';
     s.el.innerHTML = `
       <div class="thumb"><canvas width="88" height="156"></canvas></div>
       <div class="sinfo">
-        <div class="scode">${fmtCode(code)}</div>
+        <div class="scode"></div>
         <div class="sdev"></div>
         <div class="snet"></div>
-        <div class="sstat off"><span class="dot"></span><span class="txt">offline</span></div>
+        <div class="sstat wait"><span class="dot"></span><span class="txt">aguardando</span></div>
       </div>
-      <button class="sdel" title="Remover da lista">✕</button>
+      <button class="sren" title="Nomear cliente">✎</button>
       <button class="send" title="Encerrar atendimento">⏹</button>
-      <button class="sren" title="Nomear cliente">✎</button>`;
+      <button class="sdel" title="Remover da lista">✕</button>`;
     s.thumbCtx = s.el.querySelector('canvas').getContext('2d');
-    s.el.addEventListener('click', e => { if (e.target.closest('.sdel') || e.target.closest('.send')) return; select(code); });
-    s.el.querySelector('.sdel').addEventListener('click', () => removeSession(code));
-    s.el.querySelector('.send').addEventListener('click', (e) => { e.stopPropagation(); endSession(code); });
-    s.el.querySelector('.sren').addEventListener('click', (e) => { e.stopPropagation(); rename(code); });
-    sessions.set(code, s);
+    s.el.addEventListener('click', e => {
+      if (e.target.closest('.sdel') || e.target.closest('.send') || e.target.closest('.sren')) return;
+      select(prefix);
+    });
+    s.el.querySelector('.sdel').addEventListener('click', () => removeSession(prefix));
+    s.el.querySelector('.send').addEventListener('click', e => { e.stopPropagation(); endSession(prefix); });
+    s.el.querySelector('.sren').addEventListener('click', e => { e.stopPropagation(); rename(prefix); });
+    sessions.set(prefix, s);
     $('list').appendChild(s.el);
     $('empty').style.display = 'none';
     renderRow(s);
-    ensureClient(); subscribe(code);
+    ensureClient(); subscribe(prefix);
     if (doSave) save();
     return s;
   }
 
   function renderRow(s){
-    const dev = $('list').querySelector('.sdev');
-    s.el.querySelector('.sdev').textContent = s.device || (s.platform === 'ios' ? 'iPhone' : 'aguardando…');
+    s.el.querySelector('.scode').textContent = labelOf(s);
+    s.el.querySelector('.sdev').textContent = s.label || s.device || (s.platform === 'ios' ? 'iPhone' : 'aguardando cliente…');
+    const parts = [];
+    if (s.os) parts.push(s.os);
+    if (typeof s.battery === 'number') parts.push(s.battery + '%');
+    if (s.net) parts.push(s.net === 'wifi' ? 'Wi-Fi' : (s.net === 'mobile' ? 'dados móveis' : s.net));
+    s.el.querySelector('.snet').textContent = parts.join(' · ') || (s.code ? 'código completo' : 'aguardando os 3 últimos dígitos');
     const st = s.el.querySelector('.sstat');
     st.className = 'sstat ' + s.status;
     st.querySelector('.txt').textContent = s.status === 'on' ? 'ao vivo' : (s.status === 'ended' ? 'encerrado' : (s.status === 'wait' ? 'aguardando' : 'offline'));
-    s.el.querySelector('.thumb').style.opacity = s.status === 'on' ? '1' : '.6';
-    s.el.classList.toggle('sel', s.code === active);
-    if (s.unread && s.code !== active) s.el.style.boxShadow = 'inset 0 0 0 1px rgba(52,131,250,.5)';
-    else s.el.style.boxShadow = '';
+    s.el.classList.toggle('sel', s.prefix === active);
+    s.el.style.boxShadow = (s.unread && s.prefix !== active) ? 'inset 0 0 0 1px rgba(52,131,250,.5)' : '';
   }
 
   function updateWaiting(s){
     const wc = $('waitCode'), wb = $('waitBtns');
-    if (!s || s.status === 'on' || s.status === 'ended') { wc.style.display = 'none'; wb.style.display = 'none'; return; }
+    if (!s || s.status === 'on' || s.status === 'ended') { wc.style.display='none'; wb.style.display='none'; return; }
     wc.style.display = 'block';
-    wc.textContent = fmtCode(s.code);
+    wc.textContent = s.code ? fmtCode(s.code) : (s.prefix + ' •••');
     wb.style.display = 'flex';
   }
-  function select(code){
-    const s = sessions.get(code);
+
+  function select(prefix){
+    const s = sessions.get(prefix);
     if (!s) return;
-    if (active && sessions.has(active)) {
-      const prev = sessions.get(active);
-      prev.unread = false; renderRow(prev);
-      unsubscribe(prev.code);
-      subscribe(prev.code);
-    }
-    active = code;
+    active = prefix;
     s.unread = false;
     renderRow(s);
     canvas.classList.remove('show');
     canvas.width = 0; canvas.height = 0;
-    if (s.status === 'on') { setPill('online', 'Ao vivo'); waiting.classList.remove('hidden'); $('waitTitle').textContent = 'Recebendo a tela…'; $('waitText').textContent = 'A imagem aparece em instantes.'; }
-    else if (s.status === 'ended') { setPill('off', 'Atendimento encerrado'); $('waitTitle').textContent = 'Atendimento encerrado'; $('waitText').textContent = 'O app parou de transmitir. Crie um novo atendimento para continuar.'; waiting.classList.remove('hidden'); }
-    else { setPill('wait', 'Aguardando aparelho'); $('waitTitle').textContent = 'Aguardando o cliente'; $('waitText').textContent = s.device ? 'O aparelho conectou e está voltando…' : 'Envie o link ou aguarde o cliente abrir o app com este código.'; waiting.classList.remove('hidden'); }
+    if (s.status === 'on') { setPill('online','Ao vivo'); $('waitTitle').textContent='Recebendo a tela…'; $('waitText').textContent='A imagem aparece em instantes.'; waiting.classList.remove('hidden'); }
+    else if (s.status === 'ended') { setPill('off','Atendimento encerrado'); $('waitTitle').textContent='Atendimento encerrado'; $('waitText').textContent='O app parou de transmitir. Crie um novo atendimento para continuar.'; waiting.classList.remove('hidden'); }
+    else { setPill('wait','Aguardando aparelho'); $('waitTitle').textContent='Aguardando o cliente'; $('waitText').textContent = s.code ? 'Envie o link ou aguarde o cliente abrir o app.' : 'Envie o link. Os 3 primeiros dígitos já estão definidos; o app completa com mais 3.'; waiting.classList.remove('hidden'); }
     updateWaiting(s);
     applyMeta(s);
     $('linkbox').classList.add('show');
-    $('linkInput').value = linkFor(code);
-    $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(linkFor(code));
+    $('linkInput').value = linkFor(prefix);
+    $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(linkFor(prefix));
     $('qrBox').classList.add('show');
     save();
   }
 
-  function rename(code){
-    const s = sessions.get(code);
-    if (!s) return;
+  function rename(prefix){
+    const s = sessions.get(prefix); if (!s) return;
     const v = prompt('Nome do cliente (ex.: João — pedido #123):', s.label || s.device || '');
     if (v === null) return;
-    s.label = v.trim();
-    renderRow(s);
-    save();
+    s.label = v.trim(); renderRow(s); save();
   }
 
-  function removeSession(code){
-    const s = sessions.get(code);
-    if (!s) return;
-    if (!confirm('Remover o atendimento ' + fmtCode(code) + '?')) return;
-    unsubscribe(code);
-    s.el.remove();
-    sessions.delete(code);
-    if (active === code) {
-      active = null;
-      canvas.classList.remove('show');
-      $('linkbox').classList.remove('show');
+  function removeSession(prefix){
+    const s = sessions.get(prefix); if (!s) return;
+    if (!confirm('Remover o atendimento ' + labelOf(s) + '?')) return;
+    unsubscribe(prefix);
+    s.el.remove(); sessions.delete(prefix);
+    if (active === prefix) {
+      active = null; canvas.classList.remove('show'); $('linkbox').classList.remove('show');
       const next = sessions.keys().next().value;
       if (next) select(next);
-      else { setPill('off','Sem sessão'); $('waitTitle').textContent = 'Nenhum atendimento selecionado'; $('waitText').textContent = 'Crie um atendimento e envie o link ao cliente.'; waiting.classList.remove('hidden'); }
+      else { setPill('off','Sem sessão'); $('waitTitle').textContent='Nenhum atendimento selecionado'; $('waitText').textContent='Crie um atendimento e envie o link ao cliente.'; $('waitCode').style.display='none'; $('waitBtns').style.display='none'; waiting.classList.remove('hidden'); }
     }
     if (!sessions.size) $('empty').style.display = 'block';
     save();
   }
 
-  // ---------- comandos ----------
-  function send(obj, retained = false){
-    if (!active) { toast('Selecione um atendimento'); return; }
-    if (!client || !client.connected) { toast('Sem conexão com o broker'); return; }
-    client.publish(base(active) + '/cmd', JSON.stringify(obj), {qos:1, retain: retained});
+  function endSession(prefix){
+    const s = sessions.get(prefix); if (!s) return;
+    if (!confirm('Encerrar o atendimento ' + labelOf(s) + '? O app para de transmitir.')) return;
+    if (s.code && client && client.connected) client.publish(tFor(s.code) + '/cmd', JSON.stringify({t:'end'}), {qos:1});
+    s.status = 'ended'; renderRow(s);
+    if (s.prefix === active) { setPill('off','Atendimento encerrado'); toast('Atendimento encerrado'); updateWaiting(s); }
+    save();
   }
 
-  function endSession(code){
-    const s = sessions.get(code);
-    if (!s) return;
-    if (!confirm('Encerrar o atendimento ' + fmtCode(code) + '? O app para de transmitir.')) return;
-    if (client && client.connected) client.publish(base(code) + '/cmd', JSON.stringify({t:'end'}), {qos:1});
-    s.status = 'ended';
-    renderRow(s);
-    if (code === active) { setPill('off', 'Atendimento encerrado'); toast('Atendimento encerrado'); }
-    save();
+  // ---------- comandos ----------
+  function send(obj, session){
+    const s = session || sessions.get(active);
+    if (!s) { toast('Selecione um atendimento'); return; }
+    if (!s.code) { toast('Aguardando o código completo do cliente'); return; }
+    if (!client || !client.connected) { toast('Sem conexão com o broker'); return; }
+    client.publish(tFor(s.code) + '/cmd', JSON.stringify(obj), {qos:1});
   }
 
   function mapPoint(cx, cy){
@@ -567,12 +572,11 @@
     const y = Math.max(0, Math.min(1, (cy - r.top) / r.height));
     return { x: Math.round(x * canvas.width), y: Math.round(y * canvas.height) };
   }
-
   let down = null;
-  canvas.addEventListener('pointerdown', e => { if (e.button === 2) return; down = {x:e.clientX,y:e.clientY,t:Date.now()}; try{canvas.setPointerCapture(e.pointerId);}catch(err){} });
+  canvas.addEventListener('pointerdown', e => { if (e.button === 2) return; down={x:e.clientX,y:e.clientY,t:Date.now()}; try{canvas.setPointerCapture(e.pointerId);}catch(err){} });
   canvas.addEventListener('pointerup', e => {
     if (!down) return;
-    const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    const dist = Math.hypot(e.clientX-down.x, e.clientY-down.y);
     const p1 = mapPoint(down.x, down.y), p2 = mapPoint(e.clientX, e.clientY);
     if (dist < 12) send({t:'tap', x:p1.x, y:p1.y});
     else send({t:'swipe', x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, ms: Math.min(900, Math.max(120, Date.now()-down.t))});
@@ -602,18 +606,33 @@
     const ativos = [...sessions.values()].filter(s => s.status === 'on');
     if (!ativos.length) { toast('Nenhum atendimento ao vivo'); return; }
     if (!confirm('Encerrar ' + ativos.length + ' atendimento(s) ao vivo?')) return;
-    ativos.forEach(s => {
-      if (client && client.connected) client.publish(base(s.code) + '/cmd', JSON.stringify({t:'end'}), {qos:1});
-      s.status = 'ended'; renderRow(s);
-    });
-    save(); toast('Atendimentos encerrados');
+    ativos.forEach(s => { endSessionQuiet(s); });
+    toast('Atendimentos encerrados');
   });
-  $('newBtn').addEventListener('click', () => {    let code;
-    do { code = String(Math.floor(100000 + Math.random()*900000)); } while (sessions.has(code));
-    addSession(code, null, true);
-    select(code);
-    toast('Atendimento criado — envie o link ao cliente');
+  function endSessionQuiet(s){
+    if (s.code && client && client.connected) client.publish(tFor(s.code) + '/cmd', JSON.stringify({t:'end'}), {qos:1});
+    s.status = 'ended'; renderRow(s);
+  }
+  $('newBtn').addEventListener('click', () => {
+    let prefix;
+    do { prefix = String(Math.floor(100 + Math.random()*900)); } while (sessions.has(prefix));
+    addSession(prefix, null, true);
+    select(prefix);
+    toast('Atendimento criado — envie o link');
   });
+  $('connectCode').addEventListener('click', () => {
+    const d = ($('codeInput').value || '').replace(/\D/g,'');
+    if (d.length < 3) { toast('Digite os 3 ou 6 dígitos'); return; }
+    const s = addSession(d);
+    if (!s) { toast('Código inválido'); return; }
+    if (d.length === 6) s.code = d.slice(0,6);
+    select(s.prefix);
+    $('codeInput').value = '';
+    toast(d.length === 6 ? 'Conectando ao código ' + fmtCode(s.code) : 'Aguardando os 3 últimos dígitos');
+  });
+  $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('connectCode').click(); });
+  $('waitCopy').addEventListener('click', () => $('copyLink').click());
+  $('waitWa').addEventListener('click', () => $('waLink').click());
   $('copyLink').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('linkInput').value); toast('Link copiado'); }
     catch(e) { $('linkInput').select(); document.execCommand('copy'); toast('Link copiado'); }
@@ -623,19 +642,9 @@
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
   });
 
-  $('connectCode').addEventListener('click', () => {
-    const c = ($('codeInput').value || '').replace(/\D/g, '').slice(0, 6);
-    if (c.length < 6) { toast('Digite os 6 dígitos do código'); return; }
-    addSession(c); select(c);
-    $('codeInput').value = '';
-    toast('Conectando ao código ' + fmtCode(c));
-  });
-  $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('connectCode').click(); });
-  $('waitCopy').addEventListener('click', () => $('copyLink').click());
-  $('waitWa').addEventListener('click', () => $('waLink').click());
   load();
-  const qc = new URLSearchParams(location.search).get('c');
-  if (qc && /^\d{6}$/.test(qc)) { addSession(qc); select(qc); }
+  const qp = new URLSearchParams(location.search).get('c');
+  if (qp) { const s = addSession(qp); if (s) { if (qp.replace(/\D/g,'').length >= 6) s.code = qp.replace(/\D/g,'').slice(0,6); select(s.prefix); } }
   if (sessions.size) ensureClient();
 })();
 </script>

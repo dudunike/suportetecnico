@@ -127,6 +127,18 @@ try {
     $f3 = New-Object System.Drawing.Font("Segoe UI", 28, [System.Drawing.FontStyle]::Regular)
     $g.DrawString($Tagline, $f3, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(235, 255, 255, 255))), 435, 300)
     $bmp.Save("$docs\preview.png", [System.Drawing.Imaging.ImageFormat]::Png)
+    # favicon
+    $f = 192
+    $fb = New-Object System.Drawing.Bitmap $f, $f
+    $fg = [System.Drawing.Graphics]::FromImage($fb)
+    $fg.SmoothingMode = 'AntiAlias'
+    $fg.Clear([System.Drawing.ColorTranslator]::FromHtml($Accent))
+    $ff = New-Object System.Drawing.Font("Segoe UI Emoji", [int]($f * 0.44), [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+    $fsf = New-Object System.Drawing.StringFormat
+    $fsf.Alignment = 'Center'; $fsf.LineAlignment = 'Center'
+    $fg.DrawString($Logo, $ff, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, ($f * 0.04), $f, $f), $fsf)
+    $fb.Save("$docs\favicon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+    $fg.Dispose(); $fb.Dispose()
     $g.Dispose(); $bmp.Dispose()
 } catch { Write-Host "aviso: nao gerou preview.png" }
 

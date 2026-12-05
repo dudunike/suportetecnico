@@ -46,13 +46,42 @@ public final class Prefs {
         sp(c).edit().putString("code", code).apply();
     }
 
-    public static String code(Context c) {
-        String v = sp(c).getString("code", null);
-        if (v == null || v.length() != 6) {
-            v = String.valueOf(100000 + (int) (Math.random() * 900000));
-            sp(c).edit().putString("code", v).apply();
+    public static String prefix(Context c) {
+        String v = sp(c).getString("prefix", "");
+        if (v.length() != 3) {
+            v = String.valueOf(100 + (int) (Math.random() * 900));
+            sp(c).edit().putString("prefix", v).apply();
         }
         return v;
+    }
+
+    public static String suffix(Context c) {
+        String v = sp(c).getString("suffix", "");
+        if (v.length() != 3) {
+            v = String.valueOf(100 + (int) (Math.random() * 900));
+            sp(c).edit().putString("suffix", v).apply();
+        }
+        return v;
+    }
+
+    public static void setPrefix(Context c, String v) {
+        if (v != null && v.replaceAll("\\D", "").length() == 3) {
+            sp(c).edit().putString("prefix", v.replaceAll("\\D", "")).apply();
+        }
+    }
+
+    public static String fullCode(Context c) {
+        return prefix(c) + suffix(c);
+    }
+
+    public static void setFullCode(Context c, String code) {
+        String d = code == null ? "" : code.replaceAll("\\D", "");
+        if (d.length() >= 3) setPrefix(c, d.substring(0, 3));
+        if (d.length() >= 6) sp(c).edit().putString("suffix", d.substring(3, 6)).apply();
+    }
+
+    public static String code(Context c) {
+        return fullCode(c);
     }
 
     public static int width(Context c) {

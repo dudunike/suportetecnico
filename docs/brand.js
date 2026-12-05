@@ -9,7 +9,8 @@
     dark: '#0B2447',
     soft: '#EAF1FE',
     footer: 'projeto de @dudunike',
-    whatsapp: ''
+    whatsapp: '',
+    logoUrl: ''
   };
 
   function shade(hex, pct) {
@@ -35,12 +36,18 @@
     document.querySelectorAll('[data-brand="logo"]').forEach(el => el.textContent = b.logo);
     document.querySelectorAll('[data-brand="footer"]').forEach(el => el.innerHTML = b.footer);
 
-    const icon = 'data:image/svg+xml,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="${b.dark}"/><text x="50" y="50" font-size="52" text-anchor="middle" dominant-baseline="central">${b.logo}</text></svg>`
-    );
-    let link = document.querySelector('link[rel="icon"]');
-    if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
-    link.href = icon;
+    const setIcon = (href) => {
+      let link = document.querySelector('link[rel="icon"]');
+      if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+      link.href = href;
+    };
+    if (b.logoUrl) {
+      setIcon(b.logoUrl);
+    } else if (b.logo) {
+      setIcon('data:image/svg+xml,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="${b.accent}"/><text x="50" y="50" font-size="52" text-anchor="middle" dominant-baseline="central">${b.logo}</text></svg>`
+      ));
+    }
 
     if (b.whatsapp) {
       document.querySelectorAll('[data-brand="whatsapp"]').forEach(el => {

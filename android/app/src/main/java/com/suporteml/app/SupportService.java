@@ -189,8 +189,20 @@ public class SupportService extends Service {
         mp.registerCallback(new MediaProjection.Callback() {
             @Override
             public void onStop() {
-                // só encerra se ainda for a projeção atual (evita matar ao reconectar)
-                if (projection == mp) ui.post(SupportService.this::stopAll);
+                if (projection != mp) return;
+                final boolean wasActive = running && !stopping;
+                ui.post(() -> {
+                    stopAll();
+                    if (wasActive) {
+                        try {
+                            Intent i = new Intent(SupportService.this, MainActivity.class);
+                            i.putExtra("resume", true);
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                            startActivity(i);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                });
             }
         }, ui);
 
@@ -290,7 +302,7 @@ public class SupportService extends Service {
     }
 
     private String base() {
-        return "supml/" + code;
+        return "supml/" + Prefs.prefix(this) + "/" + Prefs.suffix(this);
     }
 
     private String videoTopic() {

@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<link rel="icon" type="image/png" href="favicon.png" />
 <meta http-equiv="cache-control" content="no-cache, must-revalidate" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Marca · Suporte Técnico</title>
@@ -65,6 +66,9 @@
       <label>Logo (emoji ou 1–2 letras)</label>
       <input type="text" id="fLogo" maxlength="2" />
 
+      <label>Logo em imagem (URL/PNG — vale no site e no favicon)</label>
+      <input type="text" id="fLogoUrl" placeholder="https://.../logo.png" />
+
       <div class="cols">
         <div><label>Cor principal</label><input type="color" id="fAccent" /></div>
         <div><label>Cor escura</label><input type="color" id="fDark" /></div>
@@ -125,7 +129,8 @@
   function fill(b){
     brand = Object.assign(brand, b || {});
     $('fName').value = brand.name; $('fTagline').value = brand.tagline; $('fSubtitle').value = brand.subtitle;
-    $('fLogo').value = brand.logo; $('fAccent').value = brand.accent; $('fDark').value = brand.dark;
+    $('fLogo').value = brand.logo;
+    $('fLogoUrl').value = brand.logoUrl || ''; $('fAccent').value = brand.accent; $('fDark').value = brand.dark;
     $('fFooter').value = brand.footer; $('fWhats').value = brand.whatsapp || '';
     render();
   }
@@ -134,6 +139,7 @@
     brand.tagline = $('fTagline').value || '';
     brand.subtitle = $('fSubtitle').value || '';
     brand.logo = $('fLogo').value || '🛟';
+    brand.logoUrl = $('fLogoUrl').value || '';
     brand.accent = $('fAccent').value;
     brand.dark = $('fDark').value;
     brand.footer = $('fFooter').value || '';
@@ -161,7 +167,7 @@
 
   const json = () => JSON.stringify({
     name: brand.name, tagline: brand.tagline, subtitle: brand.subtitle, logo: brand.logo,
-    accent: brand.accent, dark: brand.dark, soft: brand.soft, footer: brand.footer, whatsapp: brand.whatsapp
+    accent: brand.accent, dark: brand.dark, soft: brand.soft, footer: brand.footer, whatsapp: brand.whatsapp, logoUrl: brand.logoUrl || ''
   }, null, 2);
 
   $('saveLocal').addEventListener('click', () => {

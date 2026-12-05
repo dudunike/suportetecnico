@@ -42,9 +42,9 @@ struct ContentView: View {
             SettingsSheet().environmentObject(model)
         }
         .onOpenURL { url in
-            if let c = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "c" })?.value {
-                model.setCode(c)
-            }
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+            if let p = items?.first(where: { $0.name == "p" })?.value { model.setPrefix(p) }
+            if let c = items?.first(where: { $0.name == "c" })?.value { model.setCode(c) }
         }
         .overlay(alignment: .bottom) {
             if showCopied {

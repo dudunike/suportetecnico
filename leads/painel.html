@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fila de suporte — Mercado Livre</title>
+<style>
+  :root {
+    --bg: #0b1220; --card: #131c2e; --card2: #1a2439; --line: #223049;
+    --txt: #e8eefc; --dim: #93a3bf; --accent: #3483fa; --ok: #22c55e;
+    --warn: #f59e0b; --hot: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 9; background: #0b1220ee;
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 14px 20px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  h1 { font-size: 17px; margin: 0; letter-spacing: -.2px; }
+  .sub { color: var(--dim); font-size: 12.5px; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--dim); }
+  .pill.sinal { color: #86efac; border-color: #14532d; background: #052e16; }
+  input, select, button { font: inherit; color: var(--txt); background: var(--card2);
+    border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; }
+  input[type=search] { min-width: 240px; flex: 1; }
+  button { cursor: pointer; }
+  button:hover { border-color: #35507a; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { padding: 18px 20px 60px; display: grid; gap: 12px; max-width: 1180px; }
+  .contador { color: var(--dim); font-size: 13px; }
+  .lead { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .lead.contatado { opacity: .55; }
+  .topo { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+  .titulo { font-weight: 600; font-size: 15.5px; }
+  .meta { color: var(--dim); font-size: 12.5px; margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .trecho { color: #c3d0e6; font-size: 13.5px; margin: 9px 0 0; }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+  .acoes a, .acoes button { font-size: 13px; padding: 6px 11px; text-decoration: none;
+    color: var(--txt); background: var(--card2); border: 1px solid var(--line); border-radius: 8px; }
+  .score { min-width: 46px; text-align: center; font-weight: 700; font-size: 14px;
+    padding: 6px 8px; border-radius: 10px; background: #1f2937; }
+  .s80 { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+  .s60 { background: #451a03; color: #fdba74; border: 1px solid #7c2d12; }
+  .s40 { background: #172554; color: #93c5fd; border: 1px solid #1e3a8a; }
+  .vazio { text-align: center; color: var(--dim); padding: 60px 20px; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: #1f2937; color: var(--dim); }
+  .badge.f { background: #101b33; color: #7dd3fc; border: 1px solid #164e63; }
+  .badge.x { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; }
+  .aviso { background: #1c1917; border: 1px solid #44403c; color: #d6d3d1;
+    padding: 12px 14px; border-radius: 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h1>Fila de suporte — Mercado Livre</h1>
+      <div class="sub" id="resumoCarregando">carregando…</div>
+    </div>
+    <div class="row">
+      <span class="pill sinal">sinal blindado</span>
+      <span class="pill" id="gerado"></span>
+      <button id="exportar">Exportar contatados (CSV)</button>
+      <button id="limpar">Limpar marcações</button>
+    </div>
+  </div>
+  <div class="row" style="margin-top:11px">
+    <input type="search" id="busca" placeholder="Buscar por produto, cidade, texto…">
+    <select id="uf"><option value="">Todas as UFs</option></select>
+    <select id="fonte">
+      <option value="">Todas as fontes</option>
+      <option value="reclameaqui">Reclame Aqui</option>
+      <option value="x">X / Twitter</option>
+      <option value="mercadolivre">Perguntas ML</option>
+    </select>
+    <select id="scoreMin">
+      <option value="0">Qualquer score</option>
+      <option value="60">60+</option>
+      <option value="80">80+ (topo)</option>
+    </select>
+    <label class="pill"><input type="checkbox" id="ocultar" checked style="vertical-align:-2px"> esconder contatados</label>
+    <span class="contador" id="contador"></span>
+  </div>
+</header>
+
+<main>
+  <div class="aviso" id="semDados" hidden>
+    Nenhum arquivo <code>leads.js</code> ainda. Rode <code>node collect.mjs</code> e recarregue esta página.
+  </div>
+  <div id="lista" style="display:grid;gap:12px"></div>
+</main>
+
+<script src="leads.js" onerror="document.getElementById('semDados').hidden=false"></script>
+<script>
+const CHAVE = 'lead-contatados-v1';
+const marcados = new Set(JSON.parse(localStorage.getItem(CHAVE) || '[]'));
+const salvar = () => localStorage.setItem(CHAVE, JSON.stringify([...marcados]));
+const dados = window.DADOS || { leads: [], geradoEm: null };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const idade = (l) => {
+  const h = (Date.now() - Date.parse(l.quando || '')) / 36e5;
+  if (!Number.isFinite(h)) return l.idade || '';
+  if (h < 1) return `${Math.max(1, Math.round(h * 60))} min`;
+  if (h < 48) return `${Math.round(h)} h`;
+  return `${Math.round(h / 24)} d`;
+};
+
+if (dados.geradoEm) $('gerado').textContent = 'coleta ' + new Date(dados.geradoEm).toLocaleString('pt-BR');
+
+const ufs = [...new Set(dados.leads.map((l) => l.uf).filter(Boolean))].sort();
+ufs.forEach((u) => $('uf').insertAdjacentHTML('beforeend', `<option value="${esc(u)}">${esc(u)}</option>`));
+
+function render() {
+  const q = $('busca').value.toLowerCase().trim();
+  const f = $('fonte').value;
+  const uf = $('uf').value;
+  const min = +$('scoreMin').value;
+  const ocultar = $('ocultar').checked;
+
+  const filtrados = dados.leads.filter((l) => {
+    if (f && l.fonte !== f) return false;
+    if (uf && l.uf !== uf) return false;
+    if (l.score < min) return false;
+    if (ocultar && marcados.has(l.url)) return false;
+    if (q && !`${l.titulo} ${l.trecho} ${l.cidade} ${l.autor}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  $('contador').textContent = `${filtrados.length} de ${dados.leads.length} · ${marcados.size} contatados`;
+  $('resumoCarregando').textContent = dados.leads.length
+    ? `ordenado por urgência · ${dados.leads.filter((l) => l.novo).length} novos nesta coleta`
+    : 'sem leads';
+
+  $('lista').innerHTML = filtrados.map((l) => {
+    const cls = l.score >= 80 ? 's80' : l.score >= 60 ? 's60' : l.score >= 40 ? 's40' : '';
+    const contato = l.autor
+      ? `<a href="https://x.com/${esc(l.autor.replace('@', ''))}" target="_blank" rel="noopener">Perfil no X</a>`
+      : '';
+    const local = [l.cidade, l.uf].filter(Boolean).join(' / ');
+    return `<article class="lead ${marcados.has(l.url) ? 'contatado' : ''}" data-url="${esc(l.url)}">
+      <div class="topo">
+        <div style="flex:1">
+          <div class="titulo">${esc(l.titulo)}</div>
+          <div class="meta">
+            <span class="badge ${esc(l.fonte.slice(0, 1))}">${esc(l.fonte)}</span>
+            <span>há ${esc(idade(l))}</span>
+            ${local ? `<span>${esc(local)}</span>` : ''}
+            ${l.status ? `<span>${esc(l.status)}</span>` : ''}
+            ${l.motivos ? `<span>· ${esc(l.motivos)}</span>` : ''}
+          </div>
+          <p class="trecho">${esc(l.trecho)}</p>
+          <div class="acoes">
+            <a href="${esc(l.url)}" target="_blank" rel="noopener">Abrir reclamação</a>
+            ${contato}
+            <button class="copiar">Copiar abordagem</button>
+            <button class="marcar primary">${marcados.has(l.url) ? 'Voltar p/ fila' : 'Marcar contatado'}</button>
+          </div>
+        </div>
+        <div class="score ${cls}" title="${esc(l.motivos)}">${l.score}</div>
+      </div>
+    </article>`;
+  }).join('') || '<div class="vazio">Nada aqui com esses filtros.</div>';
+}
+
+$('lista').addEventListener('click', async (e) => {
+  const card = e.target.closest('.lead');
+  if (!card) return;
+  const url = card.dataset.url;
+  const lead = dados.leads.find((l) => l.url === url);
+
+  if (e.target.classList.contains('marcar')) {
+    marcados.has(url) ? marcados.delete(url) : marcados.add(url);
+    salvar();
+    render();
+  }
+  if (e.target.classList.contains('copiar')) {
+    await navigator.clipboard.writeText(lead.mensagem);
+    e.target.textContent = 'copiado ✓';
+    setTimeout(() => (e.target.textContent = 'Copiar abordagem'), 1400);
+  }
+});
+
+$('exportar').onclick = () => {
+  const sel = dados.leads.filter((l) => marcados.has(l.url));
+  if (!sel.length) return alert('Nada marcado ainda.');
+  const col = ['quando', 'score', 'fonte', 'autor', 'cidade', 'uf', 'titulo', 'url', 'mensagem'];
+  const csv = [col.join(';'), ...sel.map((l) => col.map((c) => `"${String(l[c] ?? '').replace(/"/g, '""')}"`).join(';'))].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv' }));
+  a.download = 'contatados.csv';
+  a.click();
+};
+
+$('limpar').onclick = () => {
+  if (confirm('Desmarcar todos os contatados?')) { marcados.clear(); salvar(); render(); }
+};
+
+['busca', 'fonte', 'uf', 'scoreMin', 'ocultar'].forEach((id) =>
+  $(id).addEventListener('input', render));
+
+render();
+</script>
+</body>
+</html>

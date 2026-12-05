@@ -1,0 +1,47 @@
+{
+  "_leia": "Ajuste aqui. Tudo que envolve 'bloqueio de sinal' mora neste arquivo.",
+
+  "headless": false,
+  "slowMoMs": 60,
+  "profileDir": ".profile",
+  "viewport": { "width": 1366, "height": 900 },
+
+  "delayMinMs": 2500,
+  "delayMaxMs": 7000,
+  "scrollPausaMs": 1800,
+  "pausaEntreFontesMs": 15000,
+  "jitterUa": true,
+
+  "maxPaginas": 3,
+  "maxItensPorFonte": 60,
+  "enriquecerDetalhe": true,
+  "janelaHoras": 72,
+
+  "fontes": {
+    "reclameaqui": { "ativo": true, "tipo": "complaint" },
+    "x": { "ativo": true, "tipo": "mention", "termos": ["MercadoLivre"] },
+    "mercadolivre": { "ativo": false, "tipo": "question" }
+  },
+
+  "palavrasUrgencia": [
+    "urgente", "urgencia", "hoje", "agora", "prazo", "até hoje", "ate hoje",
+    "correndo", "desespero", "preciso", "me ajuda", "socorro", "golpe",
+    "não recebi", "nao recebi", "bloqueada", "bloqueado", "suspensa", "suspenso",
+    "estorno", "reembolso", "cancelaram", "sumiu", "não entregou", "nao entregou",
+    "consta como entregue", "sem resposta", "ninguém resolve", "ninguem resolve"
+  ],
+
+  "palavrasProduto": [
+    "smartwatch", "notebook", "celular", "iphone", "tv", "monitor", "placa",
+    "câmera", "camera", "fone", "airpod", "console", "playstation", "xbox",
+    "peça", "peca", "motor", "bateria", "tênis", "tenis", "perfume", "creme",
+    "remédio", "remedio", "cadeira", "geladeira", "máquina", "maquina"
+  ],
+
+  "baixarScore": ["recebi", "já resolvi", "resolvido", "obrigado", "encerrado"],
+
+  "mensagem": {
+    "complaint": "Oi, {nome}! Vi sua reclamação sobre {assunto} e dá pra resolver. Trabalho com suporte no Mercado Livre — te ajudo a abrir o caso certo e destravar isso hoje. Quer que eu te passe o passo a passo?",
+    "mention": "Oi! Vi seu post sobre {assunto}. Conseguiu resolver com o Mercado Livre? Se ainda estiver travado, me chama que eu te ajudo a abrir o caso certo (sem custo pra ver)."
+  }
+}

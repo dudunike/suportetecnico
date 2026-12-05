@@ -23,7 +23,7 @@ final class SampleHandler: RPBroadcastSampleHandler, CocoaMQTTDelegate {
 
     private var timers: [Timer] = []
 
-    private var base: String { "supml/" + Store.code }
+    private var base: String { "supml/" + Store.prefix + "/" + Store.suffix }
 
     // MARK: - Ciclo de vida
 

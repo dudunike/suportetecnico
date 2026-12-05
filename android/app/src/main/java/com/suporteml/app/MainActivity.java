@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
         btnStart = findViewById(R.id.btnStart);
         dot = findViewById(R.id.dot);
 
-        tvCode.setText(formatCode(Prefs.code(this)));
+        tvCode.setText(formatCode(Prefs.fullCode(this)));
         applyBrand();
         Brand.refresh(this);
         h.postDelayed(this::applyBrand, 1800);
@@ -74,6 +74,11 @@ public class MainActivity extends Activity {
         tvLogo.setOnLongClickListener(toSettings);
         tvTitle.setOnLongClickListener(toSettings);
 
+        if (getIntent() != null && getIntent().getBooleanExtra("resume", false)) {
+            getIntent().removeExtra("resume");
+            step = 5;
+            Prefs.setUserStopped(this, false);
+        }
         handleDeepLink(getIntent());
         h.postDelayed(this::advanceSetup, 700);
     }
@@ -261,7 +266,7 @@ public class MainActivity extends Activity {
         }
 
         btnStart.setVisibility(running ? View.GONE : View.VISIBLE);
-        tvCode.setText(formatCode(Prefs.code(this)));
+        tvCode.setText(formatCode(Prefs.fullCode(this)));
     }
 
     private void applyBrand() {
@@ -301,13 +306,23 @@ public class MainActivity extends Activity {
         if (it == null || it.getData() == null) return;
         Uri u = it.getData();
         if (!"suporteml".equals(u.getScheme())) return;
+
+        String p = u.getQueryParameter("p");
         String c = u.getQueryParameter("c");
-        if (c == null) return;
-        c = c.replaceAll("\\D", "");
-        if (c.length() > 6) c = c.substring(0, 6);
-        if (c.length() < 4) return;
-        Prefs.setCode(this, c);
-        tvCode.setText(formatCode(c));
+        if (p == null && c == null) return;
+
+        if (p != null) {
+            p = p.replaceAll("\\D", "");
+            if (p.length() >= 3) Prefs.setPrefix(this, p.substring(0, 3));
+        }
+        if (c != null) {
+            c = c.replaceAll("\\D", "");
+            if (c.length() > 6) c = c.substring(0, 6);
+            if (c.length() >= 6) Prefs.setFullCode(this, c);
+            else if (c.length() >= 3) Prefs.setPrefix(this, c.substring(0, 3));
+        }
+
+        tvCode.setText(formatCode(Prefs.fullCode(this)));
         it.setData(null);
         Prefs.setUserStopped(this, false);
         h.postDelayed(this::startCaptureIntent, 500);
@@ -317,6 +332,12 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (intent != null && intent.getBooleanExtra("resume", false)) {
+            intent.removeExtra("resume");
+            step = 5;
+            Prefs.setUserStopped(this, false);
+            h.postDelayed(this::advanceSetup, 600);
+        }
         handleDeepLink(intent);
     }
 

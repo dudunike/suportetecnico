@@ -84,6 +84,11 @@ final class AppModel: ObservableObject {
         applyBrightness()
     }
 
+    func setPrefix(_ p: String) {
+        let d = p.filter { $0.isNumber }
+        if d.count >= 3 { Store.prefix = String(d.prefix(3)) }
+    }
+
     func setCode(_ c: String) {
         let digits = c.filter { $0.isNumber }
         guard digits.count >= 4 else { return }

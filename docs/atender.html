@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<link rel="icon" type="image/png" href="favicon.png" />
 <meta http-equiv="cache-control" content="no-cache, must-revalidate" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Atendimento · Suporte Técnico</title>
@@ -93,19 +94,23 @@
 <script>
 (function(){
   const qs = new URLSearchParams(location.search);
-  const code = (qs.get('c') || '').replace(/\D/g, '').slice(0, 6);
+  const raw = (qs.get('c') || '').replace(/\D/g, '');
+  const prefix = (qs.get('p') || (raw.length >= 3 ? raw.slice(0, 3) : '')).replace(/\D/g, '').slice(0, 3);
+  const code = raw.length >= 6 ? raw.slice(0, 6) : '';
   const codeEl = document.getElementById('code');
   const openBtn = document.getElementById('openApp');
 
-  const q = code.length === 6 ? ('?c=' + code) : '';
+  const q = code ? ('?c=' + code) : (prefix ? ('?p=' + prefix) : '');
   const appUrl = 'suporteml://conectar' + q;
   const intentUrl = 'intent://conectar' + q + '#Intent;scheme=suporteml;package=com.suporteml.app;end';
   openBtn.href = appUrl;
   openBtn.setAttribute('data-app', appUrl);
   openBtn.setAttribute('data-intent', intentUrl);
 
-  if (code.length === 6) {
+  if (code) {
     codeEl.innerHTML = code.slice(0,3) + ' ' + code.slice(3) + '<small>CÓDIGO DO ATENDIMENTO</small>';
+  } else if (prefix) {
+    codeEl.innerHTML = prefix + ' <span style="opacity:.35">•••</span><small>O APP COMPLETA OS 3 ÚLTIMOS DÍGITOS</small>';
   } else {
     codeEl.innerHTML = '<span style="font-size:22px">Informe o código que aparece no app</span>';
   }
