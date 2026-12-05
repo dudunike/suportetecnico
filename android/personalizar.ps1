@@ -92,11 +92,11 @@ $xml = [regex]::Replace($xml, '<string name="app_name">.*?</string>', "<string n
 
 # marca do site/app
 $brandPath = "$docs\brand.json"
-$brand = @{ name = $Name; tagline = $Tagline; subtitle = $Subtitle; logo = $Logo; accent = $Accent; dark = $Dark; soft = "#EAF1FE"; footer = ""; whatsapp = "" }
+$brand = @{ name = $Name; tagline = $Tagline; subtitle = $Subtitle; logo = $Logo; accent = $Accent; dark = $Dark; soft = "#EAF1FE"; footer = ""; whatsapp = ""; logoUrl = "" }
 if (Test-Path $brandPath) {
     try {
         $old = Get-Content $brandPath -Raw | ConvertFrom-Json
-        foreach ($k in @("footer", "whatsapp", "tagline", "subtitle")) {
+        foreach ($k in @("footer", "whatsapp", "tagline", "subtitle", "logoUrl")) {
             if ($old.$k -and -not $PSBoundParameters.ContainsKey($k)) {
                 if ($k -eq "tagline" -and $PSBoundParameters.ContainsKey("Tagline")) { continue }
                 if ($k -eq "subtitle" -and $PSBoundParameters.ContainsKey("Subtitle")) { continue }

@@ -317,6 +317,7 @@
         subscribe(s.prefix);
         if (s.code) client.publish(tFor(s.code) + '/cmd', '', {qos:1, retain:true});
       });
+      client.subscribe('supml/_discover', {qos:1});
       setPill('wait', 'Conectado ao broker');
     });
     client.on('message', onMessage);
@@ -327,6 +328,25 @@
   function unsubscribe(prefix){ if (client && client.connected) client.unsubscribe(tSub(prefix)); }
 
   function onMessage(topic, payload){
+    if (topic === 'supml/_discover') {
+      try {
+        const d = JSON.parse(payload.toString());
+        const p = String(d.p || '').replace(/\D/g, '').slice(0, 3);
+        const sf = String(d.s || '').replace(/\D/g, '').slice(0, 3);
+        if (p.length === 3 && sf.length === 3) {
+          let s = sessions.get(p);
+          if (!s) {
+            s = addSession(p + sf);
+            if (!active) select(p);
+            beep();
+            toast('Novo aparelho conectado · ' + fmtCode(p + sf));
+          } else if (!s.code) {
+            s.code = p + sf; renderRow(s); save();
+          }
+        }
+      } catch (e) {}
+      return;
+    }
     const m = topic.match(/^supml\/(\d{3})\/(\d{3})\/(presence|state|hello|video|note)$/);
     if (!m) return;
     const prefix = m[1], suffix = m[2], kind = m[3];

@@ -336,6 +336,7 @@ public class SupportService extends Service {
                     pub(base() + "/presence", "{\"online\":true}".getBytes(), 1, true);
                     sendHello();
                     sendState();
+                    pub("supml/_discover", discovery().getBytes(), 1, false);
                     ui.removeCallbacks(stateTick);
                     ui.postDelayed(stateTick, 2000);
                 }
@@ -393,6 +394,19 @@ public class SupportService extends Service {
                 mqtt.publish(topic, m);
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    private String discovery() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("p", Prefs.prefix(this));
+            o.put("s", Prefs.suffix(this));
+            o.put("platform", "android");
+            o.put("device", Build.MANUFACTURER + " " + Build.MODEL);
+            return o.toString();
+        } catch (Exception e) {
+            return "{}";
         }
     }
 

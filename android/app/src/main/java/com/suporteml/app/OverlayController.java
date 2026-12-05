@@ -69,7 +69,8 @@ public class OverlayController {
         int flags;
         if (l) {
             flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-                    | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+                    | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                    | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         } else {
             flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                     | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
@@ -276,6 +277,7 @@ public class OverlayController {
         }
         passThrough++;
         boolean cardWasVisible = card != null && card.getVisibility() == View.VISIBLE;
+        if (cardWasVisible) { card.setVisibility(View.GONE); setBrightness(0f); h.removeCallbacks(hideCard); }
         lp.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         try {
             wm.updateViewLayout(root, lp);
@@ -286,8 +288,8 @@ public class OverlayController {
         }
         h.postDelayed(() -> {
             r.run();
-            h.postDelayed(() -> restoreTouchable(cardWasVisible), 260);
-        }, 90);
+            h.postDelayed(() -> restoreTouchable(false), 340);
+        }, 150);
     }
 
     private void restoreTouchable(boolean cardWasVisible) {
