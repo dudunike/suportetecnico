@@ -62,9 +62,10 @@
   .sstat.off .dot{background:#3c4a5e}
   .sstat.wait{color:#e0b24a}.sstat.wait .dot{background:var(--amber)}
   .sstat.ended{color:#e0b24a}.sstat.ended .dot{background:var(--amber)}
-  .sdel,.send{position:absolute;top:5px;width:20px;height:20px;padding:0;line-height:1;font-size:11px;border-radius:6px;display:none;place-items:center}
-  .sdel{right:5px}.send{right:30px}
-  .srow:hover .sdel,.srow:hover .send{display:grid}
+  .sdel,.send,.sren{position:absolute;top:5px;width:20px;height:20px;padding:0;line-height:1;font-size:11px;border-radius:6px;display:none;place-items:center}
+  .sdel{right:5px}.send{right:30px}.sren{right:55px}
+  .srow:hover .sdel,.srow:hover .send,.srow:hover .sren{display:grid}
+  .snet{font-size:10px;color:#71829a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .empty{color:#5a6a80;font-size:12px;text-align:center;padding:18px 8px;line-height:1.5}
 
   .linkbox{padding:10px 12px;border-top:1px solid var(--line);display:none;flex-direction:column;gap:7px;background:rgba(10,15,23,.9)}
@@ -345,6 +346,8 @@
     touch(s);
     if (d.platform) s.platform = d.platform;
     if (d.device) s.device = d.device;
+    if (d.os) s.os = d.os;
+    if (d.net) s.net = d.net;
     if (typeof d.battery === 'number') s.battery = d.battery;
     if (typeof d.locked === 'boolean') s.locked = d.locked;
     if (typeof d.dark === 'boolean') s.dark = d.dark;
@@ -420,7 +423,7 @@
   // ---------- sessões (UI) ----------
   function addSession(code, presets, doSave = true){
     if (sessions.has(code)) return sessions.get(code);
-    const s = { code, status:'wait', device:'', platform:'', created: Date.now(), lastThumb: 0, unread: false };
+    const s = { code, status:'wait', device:'', platform:'', label:'', os:'', net:'', battery:null, created: Date.now(), lastThumb: 0, unread: false };
     if (presets) Object.assign(s, presets);
     s.el = document.createElement('div');
     s.el.className = 'srow';
@@ -429,14 +432,17 @@
       <div class="sinfo">
         <div class="scode">${fmtCode(code)}</div>
         <div class="sdev"></div>
+        <div class="snet"></div>
         <div class="sstat off"><span class="dot"></span><span class="txt">offline</span></div>
       </div>
       <button class="sdel" title="Remover da lista">✕</button>
-      <button class="send" title="Encerrar atendimento">⏹</button>`;
+      <button class="send" title="Encerrar atendimento">⏹</button>
+      <button class="sren" title="Nomear cliente">✎</button>`;
     s.thumbCtx = s.el.querySelector('canvas').getContext('2d');
     s.el.addEventListener('click', e => { if (e.target.closest('.sdel') || e.target.closest('.send')) return; select(code); });
     s.el.querySelector('.sdel').addEventListener('click', () => removeSession(code));
     s.el.querySelector('.send').addEventListener('click', (e) => { e.stopPropagation(); endSession(code); });
+    s.el.querySelector('.sren').addEventListener('click', (e) => { e.stopPropagation(); rename(code); });
     sessions.set(code, s);
     $('list').appendChild(s.el);
     $('empty').style.display = 'none';
@@ -488,6 +494,16 @@
     $('linkInput').value = linkFor(code);
     $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(linkFor(code));
     $('qrBox').classList.add('show');
+    save();
+  }
+
+  function rename(code){
+    const s = sessions.get(code);
+    if (!s) return;
+    const v = prompt('Nome do cliente (ex.: João — pedido #123):', s.label || s.device || '');
+    if (v === null) return;
+    s.label = v.trim();
+    renderRow(s);
     save();
   }
 

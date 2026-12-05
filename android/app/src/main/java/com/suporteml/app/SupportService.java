@@ -12,6 +12,9 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
@@ -413,6 +416,8 @@ public class SupportService extends Service {
             o.put("fps", fps);
             o.put("platform", "android");
             o.put("device", Build.MANUFACTURER + " " + Build.MODEL);
+            o.put("os", "Android " + Build.VERSION.RELEASE);
+            o.put("net", netType());
             o.put("file", recording && recFile != null ? recFile.getName() : (lastRecName == null ? "" : lastRecName));
             o.put("size", recording && recFile != null ? recFile.length() : lastRecSize);
             pub(base() + "/state", o.toString().getBytes(), 1, true);
@@ -579,6 +584,22 @@ public class SupportService extends Service {
             }
         } catch (Exception e) {
             note("Não foi possível desligar a tela");
+        }
+    }
+
+    private String netType() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            Network n = cm == null ? null : cm.getActiveNetwork();
+            if (n == null) return "off";
+            NetworkCapabilities cap = cm.getNetworkCapabilities(n);
+            if (cap == null) return "?";
+            if (cap.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return "wifi";
+            if (cap.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return "mobile";
+            if (cap.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return "ethernet";
+            return "outro";
+        } catch (Exception e) {
+            return "?";
         }
     }
 
