@@ -1,11 +1,11 @@
 {
-  "name": "Suporte Técnico",
-  "tagline": "Seu atendimento, ao vivo e seguro",
-  "subtitle": "Atendimento remoto e seguro",
-  "logo": "🛟",
-  "accent": "#3483FA",
-  "dark": "#0B2447",
-  "soft": "#EAF1FE",
-  "footer": "projeto de @dudunike",
-  "whatsapp": ""
+    "accent":  "#3483FA",
+    "whatsapp":  "",
+    "subtitle":  "Atendimento remoto e seguro",
+    "soft":  "#EAF1FE",
+    "dark":  "#0B2447",
+    "footer":  "projeto de @dudunike",
+    "name":  "Suporte Técnico",
+    "tagline":  "Seu atendimento, ao vivo e seguro",
+    "logo":  "ST"
 }

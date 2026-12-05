@@ -23,8 +23,14 @@ ios/                       → fonte iOS (SwiftUI + extensão ReplayKit)
 3. O atendimento aparece na lista lateral com miniatura da tela, status ao vivo e bateria.
    Ao abrir uma conversa, você vê a tela, escurece, trava com PIN, desliga a tela, grava e (no Android) toca/arrasta.
 
-O transporte é MQTT sobre TLS no broker público `broker.emqx.io` (porta 8084), então
+O transporte é MQTT no broker público `broker.emqx.io` (painel em WSS/8084, app em TCP/1883), então
 **não existe servidor para hospedar**: o painel roda no próprio GitHub Pages.
+
+## Personalização (nome, ícone e marca)
+
+- **App com sua marca:** execute `personalizar.bat`, informe nome, logo (1–2 letras/emoji) e cores — ele gera o ícone, o nome do app e publica sozinho.
+- **Marca no site/app sem recompilar:** `docs/brand.json` ou o editor `marca.html`.
+- O app baixa a marca do site na abertura; o ícone do launcher vem do APK gerado.
 
 ## Marca personalizável
 

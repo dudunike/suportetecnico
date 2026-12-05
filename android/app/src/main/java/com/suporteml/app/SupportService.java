@@ -197,8 +197,8 @@ public class SupportService extends Service {
         bg = new Handler(bgThread.getLooper());
 
         createCapture();
-        connect();
         status = "Conectando";
+        connect();
     }
 
     private void createCapture() {
@@ -303,7 +303,9 @@ public class SupportService extends Service {
         }
         try {
             clientId = "c" + code + (System.currentTimeMillis() % 100000);
+            Log.i(TAG, "mqtt url=" + url + " id=" + clientId);
             mqtt = new MqttAsyncClient(url, clientId, new MemoryPersistence());
+            Log.i(TAG, "mqtt client criado");
             MqttConnectOptions o = new MqttConnectOptions();
             o.setAutomaticReconnect(true);
             o.setCleanSession(true);
@@ -348,10 +350,12 @@ public class SupportService extends Service {
 
                 @Override
                 public void onFailure(IMqttToken token, Throwable ex) {
+                    Log.e(TAG, "mqtt onFailure", ex);
                     connected = false;
                     if (!stopping) status = "Reconectando";
                 }
             });
+            Log.i(TAG, "mqtt connect disparado");
         } catch (Exception e) {
             Log.e(TAG, "mqtt", e);
             status = "Falha de conexão";
@@ -468,6 +472,10 @@ public class SupportService extends Service {
                     break;
                 case "info":
                     sendState();
+                    break;
+                case "end":
+                    note("Atendimento encerrado");
+                    stopAll();
                     break;
                 default:
                     break;

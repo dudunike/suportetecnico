@@ -59,8 +59,10 @@
   .sstat .dot{width:6px;height:6px}
   .sstat.on{color:#7ee2a0}.sstat.on .dot{background:var(--green)}
   .sstat.off .dot{background:#3c4a5e}
-  .sdel{position:absolute;top:5px;right:5px;width:20px;height:20px;padding:0;line-height:1;font-size:11px;border-radius:6px;display:none;place-items:center}
-  .srow:hover .sdel{display:grid}
+  .sstat.ended{color:#e0b24a}.sstat.ended .dot{background:var(--amber)}
+  .sdel,.send{position:absolute;top:5px;width:20px;height:20px;padding:0;line-height:1;font-size:11px;border-radius:6px;display:none;place-items:center}
+  .sdel{right:5px}.send{right:30px}
+  .srow:hover .sdel,.srow:hover .send{display:grid}
   .empty{color:#5a6a80;font-size:12px;text-align:center;padding:18px 8px;line-height:1.5}
 
   .linkbox{padding:10px 12px;border-top:1px solid var(--line);display:none;flex-direction:column;gap:7px;background:rgba(10,15,23,.9)}
@@ -135,6 +137,7 @@
   </div>
   <div class="pill off" id="statusPill"><span class="dot"></span><span id="statusText">Sem sessão</span></div>
   <button id="brandBtn" title="Editar marca">🎨 Marca</button>
+  <button id="endAllBtn" class="warn">⏹ Encerrar todos</button>
   <button class="primary" id="newBtn">+ Novo atendimento</button>
 </header>
 
@@ -180,6 +183,9 @@
   </section>
 
   <aside class="controls">
+    <div class="group">
+      <button id="btnEnd" class="warn" style="font-weight:700">⏹ Encerrar atendimento</button>
+    </div>
     <div class="group">
       <h3>Navegação</h3>
       <div class="grid3">
@@ -275,7 +281,10 @@
       clean: true, reconnectPeriod: 2500, keepalive: 30, connectTimeout: 12000
     });
     client.on('connect', () => {
-      sessions.forEach(s => subscribe(s.code));
+      sessions.forEach(s => {
+        subscribe(s.code);
+        client.publish(base(s.code) + '/cmd', '', { qos: 1, retain: true }); // limpa 'end' retido antigo
+      });
       setPill('wait', 'Conectado ao broker');
     });
     client.on('message', onMessage);
@@ -390,10 +399,12 @@
         <div class="sdev"></div>
         <div class="sstat off"><span class="dot"></span><span class="txt">offline</span></div>
       </div>
-      <button class="sdel" title="Remover">✕</button>`;
+      <button class="sdel" title="Remover da lista">✕</button>
+      <button class="send" title="Encerrar atendimento">⏹</button>`;
     s.thumbCtx = s.el.querySelector('canvas').getContext('2d');
-    s.el.addEventListener('click', e => { if (e.target.closest('.sdel')) return; select(code); });
+    s.el.addEventListener('click', e => { if (e.target.closest('.sdel') || e.target.closest('.send')) return; select(code); });
     s.el.querySelector('.sdel').addEventListener('click', () => removeSession(code));
+    s.el.querySelector('.send').addEventListener('click', (e) => { e.stopPropagation(); endSession(code); });
     sessions.set(code, s);
     $('list').appendChild(s.el);
     $('empty').style.display = 'none';
@@ -407,8 +418,8 @@
     const dev = $('list').querySelector('.sdev');
     s.el.querySelector('.sdev').textContent = s.device || (s.platform === 'ios' ? 'iPhone' : 'aguardando…');
     const st = s.el.querySelector('.sstat');
-    st.className = 'sstat ' + (s.status === 'on' ? 'on' : 'off');
-    st.querySelector('.txt').textContent = s.status === 'on' ? 'ao vivo' : 'offline';
+    st.className = 'sstat ' + s.status;
+    st.querySelector('.txt').textContent = s.status === 'on' ? 'ao vivo' : (s.status === 'ended' ? 'encerrado' : 'offline');
     s.el.classList.toggle('sel', s.code === active);
     if (s.unread && s.code !== active) s.el.style.boxShadow = 'inset 0 0 0 1px rgba(52,131,250,.5)';
     else s.el.style.boxShadow = '';
@@ -429,6 +440,7 @@
     canvas.classList.remove('show');
     canvas.width = 0; canvas.height = 0;
     if (s.status === 'on') { setPill('online', 'Ao vivo'); waiting.classList.remove('hidden'); $('waitTitle').textContent = 'Recebendo a tela…'; $('waitText').textContent = 'A imagem aparece em instantes.'; }
+    else if (s.status === 'ended') { setPill('off', 'Atendimento encerrado'); $('waitTitle').textContent = 'Atendimento encerrado'; $('waitText').textContent = 'O app parou de transmitir. Crie um novo atendimento para continuar.'; waiting.classList.remove('hidden'); }
     else { setPill('wait', 'Aguardando aparelho'); $('waitTitle').textContent = 'Aguardando o cliente'; $('waitText').textContent = 'Envie o link ao cliente. A tela aparece quando ele abrir o app.'; waiting.classList.remove('hidden'); }
     applyMeta(s);
     $('linkbox').classList.add('show');
@@ -458,10 +470,21 @@
   }
 
   // ---------- comandos ----------
-  function send(obj){
+  function send(obj, retained = false){
     if (!active) { toast('Selecione um atendimento'); return; }
     if (!client || !client.connected) { toast('Sem conexão com o broker'); return; }
-    client.publish(base(active) + '/cmd', JSON.stringify(obj), {qos:1});
+    client.publish(base(active) + '/cmd', JSON.stringify(obj), {qos:1, retain: retained});
+  }
+
+  function endSession(code){
+    const s = sessions.get(code);
+    if (!s) return;
+    if (!confirm('Encerrar o atendimento ' + fmtCode(code) + '? O app para de transmitir.')) return;
+    if (client && client.connected) client.publish(base(code) + '/cmd', JSON.stringify({t:'end'}), {qos:1});
+    s.status = 'ended';
+    renderRow(s);
+    if (code === active) { setPill('off', 'Atendimento encerrado'); toast('Atendimento encerrado'); }
+    save();
   }
 
   function mapPoint(cx, cy){
@@ -500,6 +523,17 @@
 
   // ---------- link ----------
   $('brandBtn').addEventListener('click', () => { location.href = 'marca.html'; });
+  $('btnEnd').addEventListener('click', () => { if (active) endSession(active); });
+  $('endAllBtn').addEventListener('click', () => {
+    const ativos = [...sessions.values()].filter(s => s.status === 'on');
+    if (!ativos.length) { toast('Nenhum atendimento ao vivo'); return; }
+    if (!confirm('Encerrar ' + ativos.length + ' atendimento(s) ao vivo?')) return;
+    ativos.forEach(s => {
+      if (client && client.connected) client.publish(base(s.code) + '/cmd', JSON.stringify({t:'end'}), {qos:1});
+      s.status = 'ended'; renderRow(s);
+    });
+    save(); toast('Atendimentos encerrados');
+  });
   $('newBtn').addEventListener('click', () => {    let code;
     do { code = String(Math.floor(100000 + Math.random()*900000)); } while (sessions.has(code));
     addSession(code, null, true);
@@ -516,6 +550,8 @@
   });
 
   load();
+  const qc = new URLSearchParams(location.search).get('c');
+  if (qc && /^\d{6}$/.test(qc)) { addSession(qc); select(qc); }
   if (sessions.size) ensureClient();
 })();
 </script>

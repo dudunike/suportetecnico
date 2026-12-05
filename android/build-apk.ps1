@@ -73,9 +73,30 @@ Check "d8"
 
 Write-Host "6/7 empacotando"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+# recursos embutidos nos jars (ex.: bundle de mensagens do Paho) precisam ir para o APK
+$javaRes = "$work\javares"
+New-Item -ItemType Directory -Force $javaRes | Out-Null
+$jar = [IO.Compression.ZipFile]::OpenRead("$libs\paho.jar")
+try {
+    foreach ($entry in $jar.Entries) {
+        $isService = $entry.FullName.StartsWith("META-INF/services/")
+        if ($entry.FullName.EndsWith(".class")) { continue }
+        if ($entry.FullName.StartsWith("META-INF") -and -not $isService) { continue }
+        if ([string]::IsNullOrEmpty($entry.Name)) { continue }
+        $dest = Join-Path $javaRes $entry.FullName
+        New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $dest, $true)
+    }
+} finally { $jar.Dispose() }
+
 $zip = [IO.Compression.ZipFile]::Open("$work\unsigned.apk", 'Update')
 try {
     [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$work\dex\classes.dex", "classes.dex", 'Optimal')
+    foreach ($f in Get-ChildItem $javaRes -Recurse -File) {
+        $rel = $f.FullName.Substring($javaRes.Length + 1).Replace('\', '/')
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $rel, 'Optimal')
+    }
 } finally { $zip.Dispose() }
 & "$bt\zipalign.exe" -f 4 "$work\unsigned.apk" "$work\aligned.apk"
 Check "zipalign"

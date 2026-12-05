@@ -70,15 +70,15 @@ public final class Prefs {
     /** Endereço do broker MQTT. Vazio = broker público padrão. */
     public static String broker(Context c) {
         String s = sp(c).getString("server", "").trim();
-        if (s.isEmpty()) return "ssl://broker.emqx.io:8084/mqtt";
+        if (s.isEmpty()) return "tcp://broker.emqx.io:1883";
         if (s.startsWith("wss://")) s = "ssl://" + s.substring(6);
         else if (s.startsWith("ws://")) s = "tcp://" + s.substring(5);
         else if (s.startsWith("https://") || s.startsWith("http://")) {
             s = s.replace("https://", "").replace("http://", "");
             int slash = s.indexOf('/');
             if (slash > 0) s = s.substring(0, slash);
-            if (!s.contains(":")) s += ":8084";
-            s = "ssl://" + s + "/mqtt";
+            if (!s.contains(":")) s += ":1883";
+            s = "tcp://" + s + "/mqtt";
         }
         return s;
     }

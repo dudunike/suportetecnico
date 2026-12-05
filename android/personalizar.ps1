@@ -1,0 +1,130 @@
+﻿param(
+    [Parameter(Mandatory = $true)][string]$Name,
+    [Parameter(Mandatory = $true)][string]$Logo,
+    [string]$Accent = "#3483FA",
+    [string]$Dark = "#0B2447",
+    [string]$Subtitle = "ATENDIMENTO",
+    [string]$Tagline = "",
+    [switch]$NoPush
+)
+
+$ErrorActionPreference = "Stop"
+$root = "C:\Users\Eu\Documents\Projeto Padrão\suporte-ml"
+$res = "$root\android\app\src\main\res"
+$docs = "$root\docs"
+Add-Type -AssemblyName System.Drawing
+
+$Name = $Name.Trim()
+$Logo = $Logo.Trim()
+if ($Logo.Length -gt 2) { $Logo = $Logo.Substring(0, 2) }
+if ([string]::IsNullOrWhiteSpace($Logo)) { $Logo = "S" }
+if ($Tagline -eq "") { $Tagline = "Seu atendimento, ao vivo e seguro." }
+
+Write-Host "Gerando ícone, nome e cores..."
+$dens = @{ "mdpi" = 1; "hdpi" = 1.5; "xhdpi" = 2; "xxhdpi" = 3; "xxxhdpi" = 4 }
+
+function New-Icon([string]$file, [int]$size, [bool]$transparent) {
+    $bmp = New-Object System.Drawing.Bitmap $size, $size
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'
+    $g.TextRenderingHint = 'AntiAliasGridFit'
+    if ($transparent) {
+        $g.Clear([System.Drawing.Color]::Transparent)
+    } else {
+        $C = [System.Drawing.ColorTranslator]::FromHtml($Accent)
+        $g.Clear($C)
+    }
+    $fg = [System.Drawing.ColorTranslator]::FromHtml($Dark)
+    $fontSize = [Math]::Max(10, [int]($size * $(if ($Logo.Length -gt 1) { 0.30 } else { 0.40 })))
+    $font = New-Object System.Drawing.Font("Segoe UI Emoji", $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+    $fmt = New-Object System.Drawing.StringFormat
+    $fmt.Alignment = 'Center'
+    $fmt.LineAlignment = 'Center'
+    $rect = New-Object System.Drawing.RectangleF 0, ($size * 0.03), $size, $size
+    $brush = New-Object System.Drawing.SolidBrush $fg
+    $g.DrawString($Logo, $font, $brush, $rect, $fmt)
+    $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose()
+}
+
+foreach ($d in $dens.Keys) {
+    $scale = $dens[$d]
+    foreach ($folder in @("mipmap-$d")) {
+        New-Item -ItemType Directory -Force "$res\$folder" | Out-Null
+        New-Icon "$res\$folder\ic_launcher_fg.png" ([int](108 * $scale)) $true
+        New-Icon "$res\$folder\ic_launcher.png" ([int](48 * $scale)) $false
+    }
+}
+
+# cor de fundo do ícone adaptativo e do círculo do app
+New-Item -ItemType Directory -Force "$res\values" | Out-Null
+$colorsFile = "$res\values\brand_colors.xml"
+if (Test-Path $colorsFile) { Remove-Item $colorsFile -Force }
+[IO.File]::WriteAllText($colorsFile, @"
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_accent">$Accent</color>
+</resources>
+"@, (New-Object Text.UTF8Encoding $false))
+
+[IO.File]::WriteAllText("$res\drawable\bg_logo_circle.xml", @"
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="$Accent" />
+</shape>
+"@, (New-Object Text.UTF8Encoding $false))
+
+New-Item -ItemType Directory -Force "$res\mipmap-anydpi-v26" | Out-Null
+[IO.File]::WriteAllText("$res\mipmap-anydpi-v26\ic_launcher.xml", @"
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/brand_accent" />
+    <foreground android:drawable="@mipmap/ic_launcher_fg" />
+</adaptive-icon>
+"@, (New-Object Text.UTF8Encoding $false))
+
+# nome do aplicativo
+$strings = "$res\values\strings.xml"
+$xml = [IO.File]::ReadAllText($strings, [Text.Encoding]::UTF8)
+$safe = $Name.Replace("&", "&amp;").Replace("<", "&lt;")
+$xml = [regex]::Replace($xml, '<string name="app_name">.*?</string>', "<string name=`"app_name`">$safe</string>")
+[IO.File]::WriteAllText($strings, $xml, (New-Object Text.UTF8Encoding $false))
+
+# marca do site/app
+$brandPath = "$docs\brand.json"
+$brand = @{ name = $Name; tagline = $Tagline; subtitle = $Subtitle; logo = $Logo; accent = $Accent; dark = $Dark; soft = "#EAF1FE"; footer = ""; whatsapp = "" }
+if (Test-Path $brandPath) {
+    try {
+        $old = Get-Content $brandPath -Raw | ConvertFrom-Json
+        foreach ($k in @("footer", "whatsapp", "tagline", "subtitle")) {
+            if ($old.$k -and -not $PSBoundParameters.ContainsKey($k)) {
+                if ($k -eq "tagline" -and $PSBoundParameters.ContainsKey("Tagline")) { continue }
+                if ($k -eq "subtitle" -and $PSBoundParameters.ContainsKey("Subtitle")) { continue }
+                $brand[$k] = $old.$k
+            }
+        }
+    } catch {}
+}
+[IO.File]::WriteAllText($brandPath, ($brand | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
+
+Write-Host "Compilando APK..."
+& "$root\android\build-apk.ps1"
+$apk = "$root\dist\SuporteML.apk"
+if (!(Test-Path $apk)) { throw "APK não gerado" }
+Copy-Item $apk "$docs\SuporteML.apk" -Force
+Copy-Item $apk "$root\SuporteML.apk" -Force
+
+Write-Host ""
+Write-Host "APK personalizado: $docs\SuporteML.apk"
+
+if (-not $NoPush) {
+    Write-Host "Publicando no GitHub..."
+    Push-Location $root
+    git add -A
+    git -c user.name="dudunike" -c user.email="eduardoeustaquio369@gmail.com" commit -m "Personaliza app: $Name" | Out-Null
+    git push | Out-Null
+    Pop-Location
+    Write-Host "Link do cliente: https://dudunike.github.io/suportetecnico/"
+    Write-Host "Painel: https://dudunike.github.io/suportetecnico/painel.html"
+}
+Write-Host "Pronto."
