@@ -16,8 +16,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * SobreposiÃ§Ã£o de tela: modo escuro discreto (tela preta) e modo bloqueado (PIN do atendente).
- * A janela usa FLAG_SECURE para NÃƒO aparecer na captura/gravaÃ§Ã£o que vai para o atendente.
+ * Sobreposição para o cliente.
+ * - Tela escura: apenas apaga o brilho do painel. A captura continua vendo o app normalmente.
+ * - Travar: mesma tela preta + bloqueia o toque do cliente. Ele toca na tela e o teclado PIN
+ *   aparece por alguns segundos; digitando o PIN correto libera.
+ * O atendente continua vendo e controlando o aparelho normalmente nos dois modos.
  */
 public class OverlayController {
 
@@ -26,6 +29,7 @@ public class OverlayController {
     private final Handler h = new Handler(Looper.getMainLooper());
 
     private View root;
+    private View card;
     private boolean dark, locked;
     private String pin = "1234";
     private String entry = "";
@@ -52,37 +56,36 @@ public class OverlayController {
         entry = "";
 
         FrameLayout fl = new FrameLayout(ctx);
-        fl.setBackgroundColor(l ? Color.BLACK : Color.TRANSPARENT);
-        if (l) fl.addView(buildLockScreen());
+        fl.setBackgroundColor(Color.TRANSPARENT);
+        if (l) {
+            card = buildLockScreen();
+            card.setVisibility(View.GONE);
+            fl.addView(card);
+            fl.setClickable(true);
+            fl.setOnClickListener(v -> showCard());
+        }
 
         root = fl;
-        int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-                | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-                | 0;
+        int flags;
         if (l) {
-            // no modo bloqueado a janela recebe toques e teclas (consegue segurar o "voltar")
+            flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                    | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
         } else {
-            flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                    | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                    | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         }
-        WindowManager.LayoutParams lp;
-        if (Build.VERSION.SDK_INT >= 26) {
-            lp = new WindowManager.LayoutParams(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                    flags,
-                    PixelFormat.TRANSLUCENT);
-        } else {
-            lp = new WindowManager.LayoutParams(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.TYPE_PHONE,
-                    flags,
-                    PixelFormat.TRANSLUCENT);
-        }
-        // tela escura sem trava: apaga o brilho do painel, a captura continua normal
-        if (d && !l) lp.screenBrightness = 0f;
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                Build.VERSION.SDK_INT >= 26
+                        ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                        : WindowManager.LayoutParams.TYPE_PHONE,
+                flags,
+                PixelFormat.TRANSLUCENT);
+        // escurece só o brilho do painel (a captura continua normal)
+        lp.screenBrightness = 0f;
         lp.gravity = Gravity.TOP | Gravity.START;
         try {
             wm.addView(root, lp);
@@ -91,12 +94,43 @@ public class OverlayController {
         }
     }
 
+    private void setBrightness(float v) {
+        if (root == null) return;
+        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) root.getLayoutParams();
+        if (lp == null) return;
+        lp.screenBrightness = v;
+        try {
+            wm.updateViewLayout(root, lp);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void showCard() {
+        if (card == null) return;
+        entry = "";
+        updateDots();
+        card.setVisibility(View.VISIBLE);
+        setBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE);
+        h.removeCallbacks(hideCard);
+        h.postDelayed(hideCard, 12000);
+    }
+
+    private final Runnable hideCard = () -> {
+        if (card != null && locked && root != null) {
+            card.setVisibility(View.GONE);
+            setBrightness(0f);
+        }
+    };
+
     private View buildLockScreen() {
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
         col.setBackgroundColor(Color.BLACK);
         col.setPadding(dp(24), dp(24), dp(24), dp(24));
+        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        col.setLayoutParams(flp);
 
         TextView logo = new TextView(ctx);
         logo.setText("SUPORTE");
@@ -115,7 +149,7 @@ public class OverlayController {
         col.addView(t1);
 
         TextView t2 = new TextView(ctx);
-        t2.setText("Seu aparelho estÃ¡ sendo verificado pelo suporte.\nDigite o cÃ³digo informado pelo atendente.");
+        t2.setText("Digite o código informado pelo atendente.\n(se a tela apagar, toque nela para digitar)");
         t2.setTextSize(13);
         t2.setTextColor(Color.parseColor("#9AA4B2"));
         t2.setGravity(Gravity.CENTER);
@@ -160,7 +194,7 @@ public class OverlayController {
 
     private TextView keyButton(final String label) {
         TextView b = new TextView(ctx);
-        b.setText(label.equals("del") ? "âŒ«" : label);
+        b.setText(label.equals("del") ? "⌫" : label);
         b.setTextSize(23);
         b.setTextColor(Color.WHITE);
         b.setGravity(Gravity.CENTER);
@@ -178,6 +212,8 @@ public class OverlayController {
     }
 
     private void onKey(String k) {
+        h.removeCallbacks(hideCard);
+        h.postDelayed(hideCard, 12000);
         if ("del".equals(k)) {
             if (entry.length() > 0) entry = entry.substring(0, entry.length() - 1);
         } else if (entry.length() < 4) {
@@ -190,12 +226,14 @@ public class OverlayController {
         if (entry.length() == 4) {
             if (entry.equals(pin)) {
                 entry = "";
+                card.setVisibility(View.GONE);
+                setBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE);
                 h.postDelayed(() -> {
                     if (onUnlock != null) onUnlock.run();
                 }, 120);
             } else {
                 if (dots != null) {
-                    dots.setText("CÃ³digo incorreto");
+                    dots.setText("Código incorreto");
                     dots.setTextSize(15);
                     dots.setTextColor(Color.parseColor("#FF5252"));
                 }
@@ -215,13 +253,13 @@ public class OverlayController {
         if (dots == null) return;
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 4; i++) {
-            sb.append(i < entry.length() ? "â—" : "â—‹");
+            sb.append(i < entry.length() ? "●" : "○");
             if (i < 3) sb.append(' ');
         }
         dots.setText(sb.toString());
     }
 
-    /** Executa uma aÃ§Ã£o de toque do atendente furando a sobreposiÃ§Ã£o por alguns instantes. */
+    /** Executa uma ação de toque do atendente furando a sobreposição por alguns instantes. */
     public void runWithPassThrough(Runnable r) {
         if (root == null) {
             r.run();
@@ -237,6 +275,7 @@ public class OverlayController {
             return;
         }
         passThrough++;
+        boolean cardWasVisible = card != null && card.getVisibility() == View.VISIBLE;
         lp.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         try {
             wm.updateViewLayout(root, lp);
@@ -247,11 +286,11 @@ public class OverlayController {
         }
         h.postDelayed(() -> {
             r.run();
-            h.postDelayed(this::restoreTouchable, 260);
+            h.postDelayed(() -> restoreTouchable(cardWasVisible), 260);
         }, 90);
     }
 
-    private void restoreTouchable() {
+    private void restoreTouchable(boolean cardWasVisible) {
         if (root == null) return;
         passThrough = Math.max(0, passThrough - 1);
         if (passThrough > 0) return;
@@ -262,15 +301,21 @@ public class OverlayController {
             wm.updateViewLayout(root, lp);
         } catch (Exception ignored) {
         }
+        if (!cardWasVisible && card != null) {
+            card.setVisibility(View.GONE);
+            setBrightness(0f);
+        }
     }
 
     private void remove() {
+        h.removeCallbacks(hideCard);
         if (root != null) {
             try {
                 wm.removeView(root);
             } catch (Exception ignored) {
             }
             root = null;
+            card = null;
         }
     }
 
@@ -278,4 +323,3 @@ public class OverlayController {
         remove();
     }
 }
-

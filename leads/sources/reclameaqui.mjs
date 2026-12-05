@@ -94,7 +94,13 @@ export async function coletar(page, cfg, log) {
         pag--;
         continue;
       }
-      await page.waitForSelector('article', { timeout: 20000 });
+      const temLista = await page.waitForSelector('article', { timeout: 25000 }).then(() => true).catch(() => false);
+      if (!temLista) {
+        log(`reclameaqui pág ${pag}: lista vazia, recarregando`);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await passarDesafio(page);
+        await page.waitForSelector('article', { timeout: 20000 });
+      }
     } catch (e) {
       log(`reclameaqui pág ${pag}: ${e.message.split('\n')[0]}`);
       continue;

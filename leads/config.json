@@ -41,7 +41,7 @@
   "baixarScore": ["recebi", "já resolvi", "resolvido", "obrigado", "encerrado"],
 
   "mensagem": {
-    "complaint": "Oi, {nome}! Vi sua reclamação sobre {assunto} e dá pra resolver. Trabalho com suporte no Mercado Livre — te ajudo a abrir o caso certo e destravar isso hoje. Quer que eu te passe o passo a passo?",
-    "mention": "Oi! Vi seu post sobre {assunto}. Conseguiu resolver com o Mercado Livre? Se ainda estiver travado, me chama que eu te ajudo a abrir o caso certo (sem custo pra ver)."
+    "complaint": "{saudacao}Vi sua reclamação sobre \"{assunto}\" e dá pra resolver. Trabalho com suporte no Mercado Livre — te ajudo a abrir o caso certo e destravar isso hoje. Quer que eu te passe o passo a passo?",
+    "mention": "{saudacao}Vi seu post sobre \"{assunto}\". Conseguiu resolver com o Mercado Livre? Se ainda estiver travado, me chama que eu te ajudo a abrir o caso certo (sem custo pra ver)."
   }
 }

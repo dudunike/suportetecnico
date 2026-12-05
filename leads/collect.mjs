@@ -51,9 +51,18 @@ function assunto(item) {
   return t.length > 70 ? `${t.slice(0, 67)}...` : t.toLowerCase();
 }
 
+function primeiroNome(item) {
+  const nome = (item.nome || '').trim();
+  if (!nome || /^consumidor/i.test(nome)) return '';
+  return nome.split(/\s+/)[0];
+}
+
 function mensagem(item) {
   const tpl = cfg.mensagem[item.fonte === 'x' ? 'mention' : 'complaint'] || cfg.mensagem.complaint;
-  return tpl.replace('{nome}', (item.nome || '').split(' ')[0] || '').replace('{assunto}', assunto(item));
+  const nome = primeiroNome(item);
+  return tpl
+    .replace('{saudacao}', nome ? `Oi, ${nome}! ` : 'Oi! ')
+    .replace('{assunto}', assunto(item));
 }
 
 const fontes = [];

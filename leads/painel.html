@@ -138,8 +138,8 @@ function render() {
 
   $('lista').innerHTML = filtrados.map((l) => {
     const cls = l.score >= 80 ? 's80' : l.score >= 60 ? 's60' : l.score >= 40 ? 's40' : '';
-    const contato = l.autor
-      ? `<a href="https://x.com/${esc(l.autor.replace('@', ''))}" target="_blank" rel="noopener">Perfil no X</a>`
+    const contato = l.fonte === 'x' && l.autor
+      ? `<a href="https://x.com/${esc(String(l.autor).replace('@', ''))}" target="_blank" rel="noopener">Perfil no X</a>`
       : '';
     const local = [l.cidade, l.uf].filter(Boolean).join(' / ');
     return `<article class="lead ${marcados.has(l.url) ? 'contatado' : ''}" data-url="${esc(l.url)}">

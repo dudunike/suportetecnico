@@ -6,6 +6,12 @@ controla a tela — com tela escura, trava por PIN e gravação com áudio.
 **Site (instalação):** https://dudunike.github.io/suportetecnico/
 **Painel do atendente:** https://dudunike.github.io/suportetecnico/painel.html
 
+## Fila de leads (`leads/`)
+
+Coletor que acha, em fontes públicas, quem está pedindo ajuda com o Mercado Livre agora —
+Reclame Aqui e X — pontua por urgência e abre uma fila de contato em `leads/painel.html`.
+Detalhes em [`leads/README.md`](leads/README.md).
+
 ```
 docs/                      → site público (GitHub Pages) + APK
 ├─ index.html               → escolha Android / iPhone
