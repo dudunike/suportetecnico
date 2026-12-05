@@ -83,11 +83,10 @@
       <button class="btn" id="saveLocal">Aplicar neste navegador</button>
       <button class="btn ghost" id="download">Baixar brand.json</button>
 
-      <h1 style="font-size:15px;margin:22px 0 6px">Publicar no site</h1>
-      <p class="hint" style="margin:0 0 8px">O site lê o `brand.json` do repositório. Para publicar daqui, informe um token do GitHub (fine-grained, permissão <b>Contents: Read and write</b> só neste repositório). O token fica salvo apenas neste navegador.</p>
-      <label>Token do GitHub</label>
-      <input type="password" id="token" placeholder="github_pat_..." />
-      <button class="btn" id="publish">Publicar agora</button>
+      <h1 style="font-size:15px;margin:22px 0 6px">Aplicar no site (sem token)</h1>
+      <p class="hint" style="margin:0 0 8px">Aplicar no site é em 3 toques: <b>Copiar JSON</b> → <b>Abrir editor no GitHub</b> → colar tudo e <b>Commit changes</b>. Em ~1 minuto o site e o app usam a nova marca.</p>
+      <button class="btn" id="copyJson">Copiar JSON</button>
+      <button class="btn ghost" id="ghEdit">Abrir editor no GitHub</button>
       <div class="ok" id="okMsg"></div>
       <div class="err" id="errMsg"></div>
     </div>
@@ -153,7 +152,9 @@
     r.setProperty('--dark', brand.dark);
     $('pLogo').textContent = brand.logo; $('pvLogo').textContent = brand.logo;
     $('pName').textContent = brand.name; $('pvName').textContent = brand.name;
-    $('pvTagline').textContent = brand.tagline; $('pvSub').textContent = brand.subtitle;
+    pvTagline.textContent = brand.tagline; pvSub.textContent = brand.subtitle;
+    pvLinkTitle.textContent = brand.name;
+    if (window.Brand && window.Brand.apply) window.Brand.apply(brand);
     $('pvFoot').textContent = brand.footer;
   }
 
@@ -163,7 +164,6 @@
 
   // carrega a marca atual
   fetch('brand.json?ts=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(b => { if (b) fill(b); }).catch(()=>render());
-  $('token').value = localStorage.getItem('gh_token') || '';
 
   const json = () => JSON.stringify({
     name: brand.name, tagline: brand.tagline, subtitle: brand.subtitle, logo: brand.logo,
@@ -173,8 +173,7 @@
   $('saveLocal').addEventListener('click', () => {
     read();
     localStorage.setItem('brand_override', json());
-    try { window.opener && window.opener.location.reload(); } catch(e){}
-    $('okMsg').textContent = 'Aplicado neste navegador (para todos, publique no site).';
+    $('okMsg').textContent = 'Aplicado neste navegador. Para todos, use o GitHub abaixo.';
     $('errMsg').textContent = '';
   });
 
@@ -188,33 +187,16 @@
     URL.revokeObjectURL(a.href);
   });
 
-  $('publish').addEventListener('click', async () => {
+  $('copyJson').addEventListener('click', async () => {
     read();
-    const token = $('token').value.trim();
-    $('okMsg').textContent = ''; $('errMsg').textContent = '';
-    if (!token) { $('errMsg').textContent = 'Informe o token.'; return; }
-    localStorage.setItem('gh_token', token);
-    const repo = 'dudunike/suportetecnico';
-    const path = 'docs/brand.json';
-    const api = 'https://api.github.com/repos/' + repo + '/contents/' + path;
-    const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
-    try {
-      const cur = await fetch(api + '?ref=master', { headers });
-      if (!cur.ok) throw new Error('Token sem permissão ou repositório (HTTP ' + cur.status + ')');
-      const sha = (await cur.json()).sha;
-      const put = await fetch(api, {
-        method: 'PUT', headers,
-        body: JSON.stringify({
-          message: 'Atualiza marca do suporte',
-          content: btoa(unescape(encodeURIComponent(json()))),
-          sha, branch: 'master'
-        })
-      });
-      if (!put.ok) throw new Error('Falha ao publicar (HTTP ' + put.status + ')');
-      $('okMsg').textContent = 'Publicado! O site e o app já usam a nova marca em ~1 min.';
-    } catch (e) {
-      $('errMsg').textContent = e.message;
-    }
+    localStorage.removeItem('brand_override');
+    try { await navigator.clipboard.writeText(json()); $('okMsg').textContent = 'JSON copiado. Agora abra o editor no GitHub e cole tudo.'; }
+    catch (e) { $('errMsg').textContent = 'Não consegui copiar — use “Baixar brand.json”.'; }
+    $('errMsg').textContent = '';
+  });
+
+  $('ghEdit').addEventListener('click', () => {
+    window.open('https://github.com/dudunike/suportetecnico/edit/master/docs/brand.json', '_blank');
   });
 })();
 </script>

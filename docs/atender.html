@@ -140,9 +140,9 @@
     badge.textContent = '🍎 Detectamos um iPhone';
     dlTitle.textContent = '1. Instale o aplicativo';
     dlBtn.innerHTML = 'Como instalar no iPhone<small>passo a passo · TestFlight ou AltStore</small>';
-    dlBtn.href = 'iphone.html';
+    dlBtn.href = 'iphone.html' + (prefix ? ('?p=' + prefix) : (code ? ('?c=' + code) : ''));
     dlBtn.removeAttribute('download');
-    dlNote.textContent = 'O iPhone não instala APK: siga o passo a passo da página. Depois volte aqui e toque em “Abrir o aplicativo”.';
+    dlNote.textContent = 'O iPhone não instala APK. Siga o passo a passo, volte para esta página e toque em “Abrir o aplicativo”.';
   } else {
     badge.textContent = '💻 Abra este link no celular';
     dlBtn.innerHTML = 'Baixar para Android<small>ou abra no iPhone para instruções</small>';

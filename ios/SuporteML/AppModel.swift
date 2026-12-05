@@ -87,6 +87,7 @@ final class AppModel: ObservableObject {
     func setPrefix(_ p: String) {
         let d = p.filter { $0.isNumber }
         if d.count >= 3 { Store.prefix = String(d.prefix(3)) }
+        code = Store.code
     }
 
     func setCode(_ c: String) {

@@ -37,7 +37,7 @@
 <body>
 <header>
   <div class="brand"><span class="mark">ST</span> Suporte Técnico</div>
-  <a href="index.html">← Voltar</a>
+  <a href="#" id="backLink">← Voltar ao atendimento</a>
 </header>
 
 <main>
@@ -73,6 +73,12 @@
     <p class="muted">Com Apple ID comum a instalação vale 7 dias e precisa ser renovada. Com conta de desenvolvedor, vale 1 ano.</p>
   </div>
 
+  <div class="card warn" id="backCard" style="display:none">
+    <h2>Voltar para o atendimento</h2>
+    <p>Depois de instalar, volte para a página do atendimento e toque em “Abrir o aplicativo”.</p>
+    <a class="btn" id="backBtn" href="atender.html">Voltar ao atendimento</a>
+  </div>
+
   <div class="card">
     <h2>Usando o app no iPhone</h2>
     <ol>
@@ -85,5 +91,16 @@
     <a class="btn" href="painel.html">Já tenho o código — abrir painel</a>
   </div>
 </main>
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const p = (qs.get("p") || "").replace(/\D/g, "").slice(0, 3);
+  const c = (qs.get("c") || "").replace(/\D/g, "").slice(0, 6);
+  const target = c ? ("atender.html?c=" + c) : (p ? ("atender.html?p=" + p) : "atender.html");
+  document.getElementById("backLink").href = target;
+  document.getElementById("backBtn").href = target;
+  document.getElementById("backCard").style.display = "block";
+})();
+</script>
 </body>
 </html>

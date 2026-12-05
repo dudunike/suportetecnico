@@ -57,8 +57,11 @@
     }
   }
 
-  apply(DEFAULTS);
-  window.Brand = { current: DEFAULTS, apply };
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem('brand_override') || 'null'); } catch (e) {}
+  apply(local || DEFAULTS);
+  window.Brand = { current: Object.assign({}, DEFAULTS, local || {}), apply };
+  if (local) return;
   fetch('brand.json?ts=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(b => { if (b) { window.Brand.current = Object.assign({}, DEFAULTS, b); apply(b); } })
