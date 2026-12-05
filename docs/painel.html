@@ -333,12 +333,29 @@
     if (online) send({t:'info'});
   }
 
+  function beep(){
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      const ctx = new C();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = 920;
+      g.gain.value = 0.06;
+      o.start();
+      o.stop(ctx.currentTime + 0.12);
+    } catch(e) {}
+  }
+
   function touch(s){
     s.lastSeen = Date.now();
     if (s.status !== 'on' && s.status !== 'ended') {
       s.status = 'on';
       renderRow(s);
       if (s.code === active) { setPill('online', 'Ao vivo'); updateWaiting(s); }
+      beep();
+      toast('Cliente conectado · ' + fmtCode(s.code));
     }
   }
 

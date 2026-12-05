@@ -34,6 +34,14 @@ public final class Prefs {
         sp(c).edit().putString("brand_json", json).apply();
     }
 
+    public static boolean userStopped(Context c) {
+        return sp(c).getBoolean("stopped", false);
+    }
+
+    public static void setUserStopped(Context c, boolean v) {
+        sp(c).edit().putBoolean("stopped", v).apply();
+    }
+
     public static void setCode(Context c, String code) {
         sp(c).edit().putString("code", code).apply();
     }

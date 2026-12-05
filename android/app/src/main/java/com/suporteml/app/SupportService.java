@@ -131,7 +131,7 @@ public class SupportService extends Service {
         else b = new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(Brand.name(this))
-                .setContentText("Serviço em execução")
+                .setContentText("Serviço ativo")
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -169,7 +169,7 @@ public class SupportService extends Service {
                 stopSelf();
             }
         }
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
 
     private void begin(int rc, Intent data) {
