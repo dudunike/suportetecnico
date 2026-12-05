@@ -56,26 +56,40 @@ async function detalhe(page, item) {
 
 export async function coletar(page, cfg, log) {
   const vistos = new Map();
-  await page.goto(LISTA, { waitUntil: 'domcontentloaded' });
-  if (!(await passarDesafio(page))) log('reclameaqui: desafio do Cloudflare não passou');
+  let bloqueios = 0;
 
   for (let pag = 1; pag <= cfg.maxPaginas; pag++) {
-    await page.waitForSelector('article', { timeout: 20000 }).catch(() => {});
-    await rolar(page, cfg);
-
-    for (const card of await extrairCards(page)) {
-      if (!vistos.has(card.url)) vistos.set(card.url, { ...card, fonte: 'reclameaqui', pagina: pag });
+    const url = pag === 1 ? LISTA : `${LISTA}?pagina=${pag}`;
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      if (!(await passarDesafio(page))) {
+        bloqueios++;
+        log(`reclameaqui pág ${pag}: desafio do Cloudflare (${bloqueios}/3)`);
+        await humanPause(cfg, 2);
+        if (bloqueios >= 3) break;
+        pag--;
+        continue;
+      }
+      await page.waitForSelector('article', { timeout: 20000 });
+    } catch (e) {
+      log(`reclameaqui pág ${pag}: ${e.message.split('\n')[0]}`);
+      continue;
     }
-    log(`reclameaqui pág ${pag}: ${vistos.size} acumulados`);
 
-    const proximo = page.getByRole('button', { name: /próximo|proximo/i }).last();
-    if (!(await proximo.count()) || pag === cfg.maxPaginas) break;
+    // rolagem leve para hidratar os cards lazy
+    for (let i = 0; i < 3; i++) await rolar(page, cfg);
+
+    let novos = 0;
+    for (const card of await extrairCards(page)) {
+      if (!vistos.has(card.url)) {
+        vistos.set(card.url, { ...card, fonte: 'reclameaqui', pagina: pag });
+        novos++;
+      }
+    }
+    log(`reclameaqui pág ${pag}: +${novos} (${vistos.size} acumulados)`);
+
+    if (vistos.size >= cfg.maxItensPorFonte) break;
     await humanPause(cfg);
-    await proximo.click({ timeout: 10000 }).catch(async () => {
-      await rolar(page, cfg);
-      await proximo.click({ timeout: 10000 }).catch(() => {});
-    });
-    await page.waitForTimeout(2500);
   }
 
   const itens = [...vistos.values()].slice(0, cfg.maxItensPorFonte);
