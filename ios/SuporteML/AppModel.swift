@@ -84,6 +84,13 @@ final class AppModel: ObservableObject {
         applyBrightness()
     }
 
+    func setCode(_ c: String) {
+        let digits = c.filter { $0.isNumber }
+        guard digits.count >= 4 else { return }
+        code = String(digits.prefix(6))
+        Store.code = code
+    }
+
     func newCode() {
         code = String(Int.random(in: 100000...999999))
         Store.code = code

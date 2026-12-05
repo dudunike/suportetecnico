@@ -107,6 +107,29 @@ if (Test-Path $brandPath) {
 }
 [IO.File]::WriteAllText($brandPath, ($brand | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
 
+# imagem de prévia do link (WhatsApp / redes)
+try {
+    $W = 1200; $H = 630
+    $bmp = New-Object System.Drawing.Bitmap $W, $H
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'
+    $g.TextRenderingHint = 'AntiAliasGridFit'
+    $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Point 0, 0), (New-Object System.Drawing.Point $W, $H), [System.Drawing.ColorTranslator]::FromHtml($Dark), [System.Drawing.ColorTranslator]::FromHtml($Accent))
+    $g.FillRectangle($bg, 0, 0, $W, $H)
+    $accentBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml($Accent))
+    $g.FillEllipse($accentBrush, 90, 150, 300, 300)
+    $f1 = New-Object System.Drawing.Font("Segoe UI", 110, [System.Drawing.FontStyle]::Bold)
+    $sf = New-Object System.Drawing.StringFormat
+    $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'
+    $g.DrawString($Logo, $f1, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 90, 150, 300, 300), $sf)
+    $f2 = New-Object System.Drawing.Font("Segoe UI", 52, [System.Drawing.FontStyle]::Bold)
+    $g.DrawString($Name, $f2, [System.Drawing.Brushes]::White, 430, 200)
+    $f3 = New-Object System.Drawing.Font("Segoe UI", 28, [System.Drawing.FontStyle]::Regular)
+    $g.DrawString($Tagline, $f3, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(235, 255, 255, 255))), 435, 300)
+    $bmp.Save("$docs\preview.png", [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose()
+} catch { Write-Host "aviso: nao gerou preview.png" }
+
 Write-Host "Compilando APK..."
 & "$root\android\build-apk.ps1"
 $apk = "$root\dist\SuporteML.apk"

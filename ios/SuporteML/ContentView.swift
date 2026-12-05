@@ -41,6 +41,11 @@ struct ContentView: View {
         .sheet(isPresented: $showSettings) {
             SettingsSheet().environmentObject(model)
         }
+        .onOpenURL { url in
+            if let c = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "c" })?.value {
+                model.setCode(c)
+            }
+        }
         .overlay(alignment: .bottom) {
             if showCopied {
                 Text("Código copiado")

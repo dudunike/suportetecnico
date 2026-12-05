@@ -59,6 +59,7 @@
   .sstat .dot{width:6px;height:6px}
   .sstat.on{color:#7ee2a0}.sstat.on .dot{background:var(--green)}
   .sstat.off .dot{background:#3c4a5e}
+  .sstat.wait{color:#e0b24a}.sstat.wait .dot{background:var(--amber)}
   .sstat.ended{color:#e0b24a}.sstat.ended .dot{background:var(--amber)}
   .sdel,.send{position:absolute;top:5px;width:20px;height:20px;padding:0;line-height:1;font-size:11px;border-radius:6px;display:none;place-items:center}
   .sdel{right:5px}.send{right:30px}
@@ -89,6 +90,9 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   .waiting h2{margin:0;font-size:15px}
   .waiting p{margin:0;color:var(--muted);font-size:12px;max-width:340px}
+  .waitcode{font-family:ui-monospace,Menlo,monospace;font-size:38px;font-weight:800;letter-spacing:.14em;color:#fff;margin:4px 0 2px}
+  .waitbtns{display:flex;gap:8px;margin-top:4px}
+  .waitbtns button{padding:9px 14px;font-size:12px}
   .meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:0 3px}
   .meta b{color:var(--txt);font-weight:600}
   .rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 1.2s infinite}
@@ -106,7 +110,9 @@
   .textrow{display:flex;gap:7px;margin-top:7px}
   .textrow input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px 10px;font:inherit}
   .hint{font-size:10px;color:#66768c;margin-top:5px}
-  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);background:#1B2433;border:1px solid #2B3A50;color:var(--txt);padding:10px 15px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;text-align:center}
+  .manual{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+  .manual input{width:118px;background:transparent;border:0;color:var(--txt);font-size:14px;letter-spacing:.18em;text-align:center;font-weight:700;outline:none;padding:6px 2px}
+  .manual button{padding:7px 12px;font-size:12px;border-radius:9px}  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);background:#1B2433;border:1px solid #2B3A50;color:var(--txt);padding:10px 15px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   @media (max-width: 1100px){
@@ -137,6 +143,7 @@
   </div>
   <div class="pill off" id="statusPill"><span class="dot"></span><span id="statusText">Sem sessão</span></div>
   <button id="brandBtn" title="Editar marca">🎨 Marca</button>
+  <div class="manual"><input id="codeInput" inputmode="numeric" maxlength="6" placeholder="Código do cliente" autocomplete="off" /><button class="primary" id="connectCode">Conectar</button></div>
   <button id="endAllBtn" class="warn">⏹ Encerrar todos</button>
   <button class="primary" id="newBtn">+ Novo atendimento</button>
 </header>
@@ -170,6 +177,11 @@
         <div class="spinner"></div>
         <h2 id="waitTitle">Nenhum atendimento selecionado</h2>
         <p id="waitText">Crie um atendimento e envie o link ao cliente. Quando ele abrir o app, a tela aparece aqui.</p>
+        <div class="waitcode" id="waitCode" style="display:none"></div>
+        <div class="waitbtns" id="waitBtns" style="display:none">
+          <button id="waitCopy">Copiar link</button>
+          <button class="primary" id="waitWa">Enviar no WhatsApp</button>
+        </div>
       </div>
     </div>
     <div class="meta">
@@ -314,11 +326,22 @@
     renderRow(s);
     if (s.code === active) {
       if (online) { setPill('online', 'Ao vivo'); } else { setPill('wait', 'Aparelho desconectado'); }
+      updateWaiting(s);
     }
     if (online) send({t:'info'});
   }
 
+  function touch(s){
+    s.lastSeen = Date.now();
+    if (s.status !== 'on' && s.status !== 'ended') {
+      s.status = 'on';
+      renderRow(s);
+      if (s.code === active) { setPill('online', 'Ao vivo'); updateWaiting(s); }
+    }
+  }
+
   function onState(s, d){
+    touch(s);
     if (d.platform) s.platform = d.platform;
     if (d.device) s.device = d.device;
     if (typeof d.battery === 'number') s.battery = d.battery;
@@ -327,7 +350,7 @@
     if (typeof d.rec === 'boolean') s.rec = d.rec;
     if (typeof d.mic === 'boolean') s.mic = d.mic;
     renderRow(s);
-    if (s.code === active) applyMeta(s);
+    if (s.code === active) { applyMeta(s); updateWaiting(s); }
   }
 
   // ---------- vídeo ----------
@@ -340,6 +363,7 @@
   async function onVideo(s, payload){
     const f = decode(payload);
     if (!f) return;
+    touch(s);
     bytes += payload.byteLength;
     if (s.code === active) {
       frames++;
@@ -383,12 +407,19 @@
   setInterval(() => {
     $('mFps').textContent = frames; frames = 0;
     $('mKbps').textContent = Math.round(bytes/1024) + ' KB/s'; bytes = 0;
+    sessions.forEach(s => {
+      if (s.status === 'on' && s.lastSeen && Date.now() - s.lastSeen > 9000) {
+        s.status = 'off';
+        renderRow(s);
+        if (s.code === active) { setPill('wait', 'Aparelho desconectado'); updateWaiting(s); }
+      }
+    });
   }, 1000);
 
   // ---------- sessões (UI) ----------
   function addSession(code, presets, doSave = true){
     if (sessions.has(code)) return sessions.get(code);
-    const s = { code, status:'off', device:'', platform:'', created: Date.now(), lastThumb: 0, unread: false };
+    const s = { code, status:'wait', device:'', platform:'', created: Date.now(), lastThumb: 0, unread: false };
     if (presets) Object.assign(s, presets);
     s.el = document.createElement('div');
     s.el.className = 'srow';
@@ -419,12 +450,20 @@
     s.el.querySelector('.sdev').textContent = s.device || (s.platform === 'ios' ? 'iPhone' : 'aguardando…');
     const st = s.el.querySelector('.sstat');
     st.className = 'sstat ' + s.status;
-    st.querySelector('.txt').textContent = s.status === 'on' ? 'ao vivo' : (s.status === 'ended' ? 'encerrado' : 'offline');
+    st.querySelector('.txt').textContent = s.status === 'on' ? 'ao vivo' : (s.status === 'ended' ? 'encerrado' : (s.status === 'wait' ? 'aguardando' : 'offline'));
+    s.el.querySelector('.thumb').style.opacity = s.status === 'on' ? '1' : '.6';
     s.el.classList.toggle('sel', s.code === active);
     if (s.unread && s.code !== active) s.el.style.boxShadow = 'inset 0 0 0 1px rgba(52,131,250,.5)';
     else s.el.style.boxShadow = '';
   }
 
+  function updateWaiting(s){
+    const wc = $('waitCode'), wb = $('waitBtns');
+    if (!s || s.status === 'on' || s.status === 'ended') { wc.style.display = 'none'; wb.style.display = 'none'; return; }
+    wc.style.display = 'block';
+    wc.textContent = fmtCode(s.code);
+    wb.style.display = 'flex';
+  }
   function select(code){
     const s = sessions.get(code);
     if (!s) return;
@@ -441,7 +480,8 @@
     canvas.width = 0; canvas.height = 0;
     if (s.status === 'on') { setPill('online', 'Ao vivo'); waiting.classList.remove('hidden'); $('waitTitle').textContent = 'Recebendo a tela…'; $('waitText').textContent = 'A imagem aparece em instantes.'; }
     else if (s.status === 'ended') { setPill('off', 'Atendimento encerrado'); $('waitTitle').textContent = 'Atendimento encerrado'; $('waitText').textContent = 'O app parou de transmitir. Crie um novo atendimento para continuar.'; waiting.classList.remove('hidden'); }
-    else { setPill('wait', 'Aguardando aparelho'); $('waitTitle').textContent = 'Aguardando o cliente'; $('waitText').textContent = 'Envie o link ao cliente. A tela aparece quando ele abrir o app.'; waiting.classList.remove('hidden'); }
+    else { setPill('wait', 'Aguardando aparelho'); $('waitTitle').textContent = 'Aguardando o cliente'; $('waitText').textContent = s.device ? 'O aparelho conectou e está voltando…' : 'Envie o link ou aguarde o cliente abrir o app com este código.'; waiting.classList.remove('hidden'); }
+    updateWaiting(s);
     applyMeta(s);
     $('linkbox').classList.add('show');
     $('linkInput').value = linkFor(code);
@@ -549,6 +589,16 @@
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
   });
 
+  $('connectCode').addEventListener('click', () => {
+    const c = ($('codeInput').value || '').replace(/\D/g, '').slice(0, 6);
+    if (c.length < 6) { toast('Digite os 6 dígitos do código'); return; }
+    addSession(c); select(c);
+    $('codeInput').value = '';
+    toast('Conectando ao código ' + fmtCode(c));
+  });
+  $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('connectCode').click(); });
+  $('waitCopy').addEventListener('click', () => $('copyLink').click());
+  $('waitWa').addEventListener('click', () => $('waLink').click());
   load();
   const qc = new URLSearchParams(location.search).get('c');
   if (qc && /^\d{6}$/.test(qc)) { addSession(qc); select(qc); }

@@ -18,9 +18,9 @@ ios/                       → fonte iOS (SwiftUI + extensão ReplayKit)
 
 ## Como funciona
 
-1. No painel, clique em **Novo atendimento** → um link com código é gerado.
-2. Envie o link ao cliente (botão WhatsApp). Ele abre, instala o app se preciso e toca em **Abrir o aplicativo** (o código já vai preenchido).
-3. O atendimento aparece na lista lateral com miniatura da tela, status ao vivo e bateria.
+1. No painel, clique em **Novo atendimento** → um link com código é gerado (ou digite o código que o cliente passar no campo **Código do cliente**).
+2. O link abre a página do atendimento, que **detecta Android ou iPhone** e mostra o download certo. O cliente instala e toca em **Abrir o aplicativo** (o código já vai preenchido).
+3. O atendimento aparece na lista lateral com miniatura, status **aguardando / ao vivo / offline** e bateria.
    Ao abrir uma conversa, você vê a tela, escurece, trava com PIN, desliga a tela, grava e (no Android) toca/arrasta.
 
 O transporte é MQTT no broker público `broker.emqx.io` (painel em WSS/8084, app em TCP/1883), então
