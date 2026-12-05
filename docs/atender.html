@@ -34,6 +34,8 @@
   .hide{display:none!important}
   .badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:#EAF1FE;color:#1D4ED8}
   .status{margin-top:10px;font-size:12px;color:var(--muted)}
+  .fallback{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#FFF9D6;border:1px solid #FFE600;font-size:13px;color:#5b4b00;line-height:1.5}
+  .fallback.show{display:block}
   .download-card{border:2px solid var(--accent)}
 </style>
 </head>
@@ -44,6 +46,7 @@
 </header>
 
 <main>
+  <div class="fallback" id="inAppNote" style="margin-top:0;margin-bottom:14px"></div>
   <div class="card">
     <span class="badge" id="deviceBadge">Verificando aparelho…</span>
     <h1 style="margin-top:10px">Seu atendimento está pronto</h1>
@@ -65,7 +68,12 @@
   <div class="card">
     <h1 style="font-size:17px">2. Entre no atendimento</h1>
     <p class="muted">Depois de instalar, toque no botão abaixo. O aplicativo abre já com este código.</p>
-    <a class="btn yellow" id="openApp" href="#">▶ Abrir o aplicativo</a>
+    <a class="btn yellow" id="openApp" href="#" data-app="" data-intent="">▶ Abrir o aplicativo</a>
+    <div class="fallback" id="fallback">
+      <b>O app não abriu?</b><br>
+      Abra o <b>Suporte Técnico</b> na tela inicial do celular. O código aparece lá — informe ao atendente.
+      <br><a href="#" id="tryAgain" style="display:inline-block;margin-top:8px;font-weight:700;color:#0B2447">Tentar abrir de novo</a>
+    </div>
     <p class="muted" id="openHint" style="margin-top:10px">Se o app já estava aberto ou você abriu pela tela inicial, apenas informe ao atendente o código que aparece na tela dele.</p>
     <div class="status" id="openStatus"></div>
     <a class="btn ghost" href="index.html">Baixar de novo</a>
@@ -89,20 +97,30 @@
   const codeEl = document.getElementById('code');
   const openBtn = document.getElementById('openApp');
 
+  const q = code.length === 6 ? ('?c=' + code) : '';
+  const appUrl = 'suporteml://conectar' + q;
+  const intentUrl = 'intent://conectar' + q + '#Intent;scheme=suporteml;package=com.suporteml.app;end';
+  openBtn.href = appUrl;
+  openBtn.setAttribute('data-app', appUrl);
+  openBtn.setAttribute('data-intent', intentUrl);
+
   if (code.length === 6) {
     codeEl.innerHTML = code.slice(0,3) + ' ' + code.slice(3) + '<small>CÓDIGO DO ATENDIMENTO</small>';
-    openBtn.href = 'suporteml://conectar?c=' + code;
   } else {
     codeEl.innerHTML = '<span style="font-size:22px">Informe o código que aparece no app</span>';
-    openBtn.href = 'suporteml://conectar';
   }
 
   const ua = navigator.userAgent || '';
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(ua);
 
-  const badge = document.getElementById('deviceBadge');
-  const dlTitle = document.getElementById('dlTitle');
+  if (/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua)) {
+    const note = document.getElementById('inAppNote');
+    note.classList.add('show');
+    note.innerHTML = '<b>Abra no navegador do celular</b><br>Você está no navegador do WhatsApp/Instagram. Toque no menu <b>⋮</b> e escolha <b>Abrir no Chrome</b> para instalar e abrir o suporte.';
+  }
+
+  const badge = document.getElementById('deviceBadge');  const dlTitle = document.getElementById('dlTitle');
   const dlBtn = document.getElementById('dlBtn');
   const dlNote = document.getElementById('dlNote');
 
@@ -126,17 +144,38 @@
     dlNote.textContent = 'No computador o link funciona, mas o atendimento é no celular do cliente.';
   }
 
-  // tenta abrir o app e mostra dica se não abrir
-  let left = false;
-  document.addEventListener('visibilitychange', () => { if (document.hidden) left = true; });
-  openBtn.addEventListener('click', () => {
+  // tenta abrir o app (intent:// no Chrome, esquema direto nos outros) e avisa se não abrir
+  function openApp(e) {
+    if (e) e.preventDefault();
     const st = document.getElementById('openStatus');
+    const fb = document.getElementById('fallback');
+    let opened = false;
+    const onVis = () => { if (document.hidden) opened = true; };
+    document.addEventListener('visibilitychange', onVis);
+    fb.classList.remove('show');
     st.textContent = 'Abrindo o aplicativo…';
+    const url = openBtn.getAttribute('data-app');
+    const intent = openBtn.getAttribute('data-intent');
+    try {
+      if (isAndroid && intent) {
+        window.location.href = intent;
+        setTimeout(() => { if (!opened && !document.hidden) window.location.href = url; }, 650);
+      } else {
+        window.location.href = url;
+      }
+    } catch (err) {
+      try { window.location.href = url; } catch (e2) {}
+    }
     setTimeout(() => {
-      if (!document.hidden) st.textContent = 'Não abriu? O app precisa estar instalado. Use o botão de download acima.';
-    }, 1500);
-    setTimeout(() => { if (!document.hidden) st.textContent = 'Se nada aconteceu, abra o app pela tela inicial e informe o código ao atendente.'; }, 4000);
-  });
+      document.removeEventListener('visibilitychange', onVis);
+      if (!opened && !document.hidden) {
+        st.textContent = '';
+        fb.classList.add('show');
+      }
+    }, 2200);
+  }
+  openBtn.addEventListener('click', openApp);
+  document.getElementById('tryAgain').addEventListener('click', e => openApp(e));
 })();
 </script>
 </body>
