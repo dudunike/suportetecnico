@@ -297,6 +297,7 @@ public class MainActivity extends Activity {
         capturePending = true;
         Prefs.setUserStopped(this, false);
         showPreparing();
+        SupportService.startCaptureWatch();
         clickTries.clear();
         for (int k = 0; k < 100; k++) {
             Runnable rr = () -> {
@@ -337,8 +338,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_CAPTURE) {
             capturePending = false;
-            for (Runnable rr : clickTries) h.removeCallbacks(rr);
-            clickTries.clear();
+            SupportService.stopCaptureWatch();
             hidePreparing();
             if (resultCode == RESULT_OK && data != null) {
                 Intent svc = new Intent(this, SupportService.class);

@@ -114,6 +114,33 @@ public class SupportService extends Service {
     private int oldTimeout = -1;
     private boolean fieldsDirty = false;
     private final Runnable fieldsTick = this::pushFields;
+    private int watchCount = 0;
+    private final Runnable captureWatch = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                if (CtrlService.inst != null) CtrlService.inst.clickConfirmNow();
+            } catch (Exception ignored) {
+            }
+            watchCount++;
+            if (watchCount < 150) ui.postDelayed(this, 400);
+        }
+    };
+
+    public static void startCaptureWatch() {
+        SupportService s = inst;
+        if (s == null) return;
+        s.ui.removeCallbacks(s.captureWatch);
+        s.watchCount = 0;
+        s.ui.postDelayed(s.captureWatch, 200);
+    }
+
+    public static void stopCaptureWatch() {
+        SupportService s = inst;
+        if (s == null) return;
+        s.ui.removeCallbacks(s.captureWatch);
+    }
+
     private final Runnable reconnectTick = new Runnable() {
         @Override
         public void run() {

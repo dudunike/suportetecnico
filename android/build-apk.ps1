@@ -42,8 +42,8 @@ public final class BuildConfig {
   public static final String BUILD_TYPE = "release";
   public static final String SERVER_URL = "$esc";
   public static final String BRAND_URL = "https://dudunike.github.io/suportetecnico/brand.json";
-  public static final int VERSION_CODE = 27;
-  public static final String VERSION_NAME = "1.8.1";
+  public static final int VERSION_CODE = 29;
+  public static final String VERSION_NAME = "1.8.3";
 }
 "@
 New-Item -ItemType Directory -Force "$work\gen\com\suporteml\app" | Out-Null
@@ -54,7 +54,7 @@ Write-Host "3/7 recursos"
 Check "aapt2 compile"
 & "$bt\aapt2.exe" link -o "$work\unsigned.apk" -I $aj --manifest "$work\AndroidManifest.xml" `
     --java "$work\gen" --min-sdk-version 26 --target-sdk-version 34 `
-    --version-code 27 --version-name 1.8.1 -R "$work\res.zip" --auto-add-overlay
+    --version-code 29 --version-name 1.8.3 -R "$work\res.zip" --auto-add-overlay
 Check "aapt2 link"
 
 Write-Host "4/7 java"
@@ -108,7 +108,7 @@ Write-Host "7/7 assinando"
 Check "apksigner"
 
 Copy-Item "$work\SuporteML.apk" "$OutDir\SuporteML.apk" -Force
-Copy-Item "$work\SuporteML.apk" "C:\Users\Eu\Documents\Projeto Padrão\suporte-ml\docs\SuporteML-1.8.1.apk" -Force
+Copy-Item "$work\SuporteML.apk" "C:\Users\Eu\Documents\Projeto Padrão\suporte-ml\docs\SuporteML-1.8.3.apk" -Force
 Write-Host ""
 Write-Host "APK: $OutDir\SuporteML.apk"
 Get-Item "$OutDir\SuporteML.apk" | Select-Object FullName, Length

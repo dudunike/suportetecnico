@@ -100,10 +100,11 @@ public class CtrlService extends AccessibilityService {
                 android.graphics.Rect wb = new android.graphics.Rect();
                 w.getBoundsInScreen(wb);
                 if (wb.height() <= 0) continue;
-                android.graphics.Point p = wb.height() < dm.heightPixels * 0.9f
-                        ? new android.graphics.Point((int) (wb.right - 60 * dens), (int) (wb.bottom - 50 * dens))
-                        : new android.graphics.Point((int) (dm.widthPixels * 0.88f), (int) (dm.heightPixels * 0.68f));
-                tap(Math.max(1, p.x), Math.max(1, p.y));
+                if (wb.height() < dm.heightPixels * 0.9f) {
+                    tap(wb.right - 60 * dens, wb.bottom - 50 * dens);
+                } else {
+                    tap(dm.widthPixels * 0.80f, dm.heightPixels * 0.68f);
+                }
                 return true;
             }
         } catch (Exception ignored) {
