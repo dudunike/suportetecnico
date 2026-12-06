@@ -123,7 +123,6 @@ public class SupportService extends Service {
             ch.setSound(null, null);
             ch.enableVibration(false);
             ch.setShowBadge(false);
-            ch.setShowWhen(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_SECRET);
             nm.createNotificationChannel(ch);
         }
