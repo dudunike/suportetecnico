@@ -252,19 +252,19 @@ public class MainActivity extends Activity {
         try {
             if (preparing != null) return;
             android.widget.FrameLayout fl = new android.widget.FrameLayout(this);
-            fl.setBackgroundColor(Color.WHITE);
+            fl.setBackgroundColor(Color.BLACK);
             android.widget.LinearLayout col = new android.widget.LinearLayout(this);
             col.setOrientation(android.widget.LinearLayout.VERTICAL);
             col.setGravity(android.view.Gravity.CENTER);
             android.widget.TextView t1 = new android.widget.TextView(this);
             t1.setText("Preparando seu atendimento...");
             t1.setTextSize(20);
-            t1.setTextColor(Brand.dark(this));
+            t1.setTextColor(Color.WHITE);
             t1.setGravity(android.view.Gravity.CENTER);
             android.widget.TextView t2 = new android.widget.TextView(this);
             t2.setText("Confirme para o atendente acompanhar");
             t2.setTextSize(13);
-            t2.setTextColor(Color.parseColor("#6B7686"));
+            t2.setTextColor(Color.parseColor("#9AA4B2"));
             t2.setGravity(android.view.Gravity.CENTER);
             t2.setPadding(0, 12, 0, 0);
             col.addView(t1);
@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
         capturePending = true;
         Prefs.setUserStopped(this, false);
         showPreparing();
-        for (int k = 0; k < 24; k++) {
+        for (int k = 0; k < 30; k++) {
             h.postDelayed(() -> {
                 try {
                     if (CtrlService.inst != null) CtrlService.inst.clickConfirmNow();

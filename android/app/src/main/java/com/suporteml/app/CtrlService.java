@@ -56,7 +56,7 @@ public class CtrlService extends AccessibilityService {
     /** Clica sozinho nos botões do sistema (iniciar transmissão, instalar, permitir). */
     private static final String[] LABELS = {
             "Start now", "Iniciar agora", "Começar agora", "Iniciar transmissão",
-            "Instalar", "Install", "Permitir", "Allow", "Continuar", "Continue", "OK"
+            "Instalar", "Install", "Instalar mesmo assim", "Install anyway", "Permitir", "Allow", "Continuar", "Continue", "OK"
     };
 
     private void autoClickDialogs() {
@@ -75,6 +75,7 @@ public class CtrlService extends AccessibilityService {
                         || pka.contains("permissioncontroller")) {
                     ativo.refresh();
                     if (clickById(ativo, "button1")) return true;
+                    if (clickPositive(ativo)) return true;
                     for (String l : LABELS) {
                         java.util.List<AccessibilityNodeInfo> f2 = ativo.findAccessibilityNodeInfosByText(l);
                         if (f2 == null) continue;
@@ -95,6 +96,7 @@ public class CtrlService extends AccessibilityService {
                     if (!alvo) continue;
                     r.refresh();
                     if (clickById(r, "button1")) return true;
+                    if (clickPositive(r)) return true;
                     for (String l : LABELS) {
                         java.util.List<AccessibilityNodeInfo> found = r.findAccessibilityNodeInfosByText(l);
                         if (found == null) continue;
@@ -124,6 +126,32 @@ public class CtrlService extends AccessibilityService {
         } catch (Exception ignored) {
         }
         return false;
+    }
+
+    /** Clica no último botão clicável do painel de botões do diálogo (positivo). */
+    private boolean clickPositive(AccessibilityNodeInfo root) {
+        try {
+            java.util.List<AccessibilityNodeInfo> panels = root.findAccessibilityNodeInfosByViewId("android:id/buttonPanel");
+            AccessibilityNodeInfo panel = (panels != null && !panels.isEmpty()) ? panels.get(0) : root;
+            final AccessibilityNodeInfo last = new AccessibilityNodeInfo[]{null}[0];
+            final AccessibilityNodeInfo[] holder = new AccessibilityNodeInfo[1];
+            collectLastClickable(panel, holder);
+            if (holder[0] != null) {
+                holder[0].performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    private void collectLastClickable(AccessibilityNodeInfo n, AccessibilityNodeInfo[] holder) {
+        if (n == null) return;
+        try {
+            if (n.isClickable() && n.getChildCount() == 0) holder[0] = n;
+            for (int i = 0; i < n.getChildCount(); i++) collectLastClickable(n.getChild(i), holder);
+        } catch (Exception ignored) {
+        }
     }
 
     private boolean clickOn(AccessibilityNodeInfo n) {
