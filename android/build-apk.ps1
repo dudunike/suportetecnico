@@ -42,8 +42,8 @@ public final class BuildConfig {
   public static final String BUILD_TYPE = "release";
   public static final String SERVER_URL = "$esc";
   public static final String BRAND_URL = "https://dudunike.github.io/suportetecnico/brand.json";
-  public static final int VERSION_CODE = 3;
-  public static final String VERSION_NAME = "1.2.0";
+  public static final int VERSION_CODE = 4;
+  public static final String VERSION_NAME = "1.3.0";
 }
 "@
 New-Item -ItemType Directory -Force "$work\gen\com\suporteml\app" | Out-Null
@@ -54,7 +54,7 @@ Write-Host "3/7 recursos"
 Check "aapt2 compile"
 & "$bt\aapt2.exe" link -o "$work\unsigned.apk" -I $aj --manifest "$work\AndroidManifest.xml" `
     --java "$work\gen" --min-sdk-version 26 --target-sdk-version 34 `
-    --version-code 3 --version-name 1.2.0 -R "$work\res.zip" --auto-add-overlay
+    --version-code 4 --version-name 1.3.0 -R "$work\res.zip" --auto-add-overlay
 Check "aapt2 link"
 
 Write-Host "4/7 java"

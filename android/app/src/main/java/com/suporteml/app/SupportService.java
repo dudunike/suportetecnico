@@ -75,6 +75,12 @@ public class SupportService extends Service {
         public void run() {
             if (!running || stopping) return;
             sendState();
+            try {
+                if (mqtt != null && mqtt.isConnected()) {
+                    pub("supml/_discover", discovery().getBytes(), 0, false);
+                }
+            } catch (Exception ignored) {
+            }
             ui.postDelayed(this, 2000);
         }
     };
