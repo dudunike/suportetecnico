@@ -74,7 +74,7 @@
   <div class="card" id="installGuide" style="display:none">
     <h1 style="font-size:17px">Instalar e abrir (3 toques)</h1>
     <ol style="padding-left:18px;margin:6px 0 0;font-size:14px;color:#334155">
-      <li>Toque em <b>ABRIR</b> na notificação do Chrome (ou no arquivo <b>SuporteML-1.4.2.apk</b> nos downloads).</li>
+      <li>Toque em <b>ABRIR</b> na notificação do Chrome (ou no arquivo <b>SuporteML-1.4.2.apk</b> nos downloads). Se pedir, permita <b>“Instalar apps desconhecidos”</b> para o Chrome (só a primeira vez).</li>
       <li>Toque em <b>INSTALAR</b>. Ao terminar, toque em <b>ABRIR</b> na própria tela do instalador.</li>
       <li>Se a tela do instalador fechar, volte aqui e toque em <b>▶ Abrir</b> no rodapé.</li>
     </ol>
@@ -186,11 +186,20 @@
     dlBtn.href = 'SuporteML-1.4.2.apk?v=18';
     dlBtn.setAttribute('download', '');
     document.getElementById('installGuide').style.display = 'block';
+    let baixou = false, autoTentou = false;
     dlBtn.addEventListener('click', () => {
+      baixou = true;
       setTimeout(() => {
         const g = document.getElementById('installGuide');
         if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 1200);
+    });
+    // quando o cliente volta do instalador, tenta abrir sozinho
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && baixou && !autoTentou) {
+        autoTentou = true;
+        setTimeout(() => { if (!document.hidden) openApp(); }, 600);
+      }
     });
     dlNote.textContent = 'Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua a instalação.';
   } else if (isIOS) {
