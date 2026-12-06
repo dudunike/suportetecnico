@@ -21,6 +21,16 @@ public class CtrlService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        try {
+            if (event == null) return;
+            int t = event.getEventType();
+            if (t == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED
+                    || t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                    || t == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+                SupportService.pushFieldsSoon();
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     @Override

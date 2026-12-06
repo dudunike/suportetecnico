@@ -36,6 +36,7 @@ public class OverlayController {
     private Runnable onUnlock;
     private TextView dots;
     private int passThrough = 0;
+    private View notice;
     private int savedBrightness = -1;
 
     public OverlayController(Context c) {
@@ -290,6 +291,10 @@ public class OverlayController {
 
     /** Executa uma ação de toque do atendente furando a sobreposição por alguns instantes. */
     public void runWithPassThrough(Runnable r) {
+        runWithPassThrough(r, 420);
+    }
+
+    public void runWithPassThrough(Runnable r, int holdMs) {
         if (root == null) {
             r.run();
             return;
@@ -328,7 +333,7 @@ public class OverlayController {
                 } catch (Exception ignored) {
                 }
                 if (card != null) card.setVisibility(View.GONE);
-            }, 420);
+            }, Math.max(280, holdMs));
         }, 120);
     }
     private void restoreTouchable(boolean cardWasVisible) {
@@ -345,6 +350,85 @@ public class OverlayController {
         if (!cardWasVisible && card != null) {
             card.setVisibility(View.GONE);
             setBrightness(0f);
+        }
+    }
+
+    public void showNotice(String texto) {
+        try {
+            dismissNotice();
+            android.widget.FrameLayout wrap = new android.widget.FrameLayout(ctx);
+            wrap.setBackgroundColor(Color.parseColor("#B3000000"));
+            LinearLayout cardView = new LinearLayout(ctx);
+            cardView.setOrientation(LinearLayout.VERTICAL);
+            cardView.setGravity(Gravity.CENTER);
+            cardView.setPadding(dp(22), dp(22), dp(22), dp(18));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(Color.WHITE);
+            bg.setCornerRadius(dp(18));
+            cardView.setBackground(bg);
+            android.widget.FrameLayout.LayoutParams clp = new android.widget.FrameLayout.LayoutParams(
+                    dp(300), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.gravity = Gravity.CENTER;
+            cardView.setLayoutParams(clp);
+
+            TextView logo = new TextView(ctx);
+            logo.setText(Brand.logo(ctx));
+            logo.setTextSize(30);
+            logo.setGravity(Gravity.CENTER);
+            cardView.addView(logo);
+
+            TextView nome = new TextView(ctx);
+            nome.setText(Brand.name(ctx));
+            nome.setTextSize(12);
+            nome.setTextColor(Color.parseColor("#8A94A6"));
+            nome.setGravity(Gravity.CENTER);
+            cardView.addView(nome);
+
+            TextView msg = new TextView(ctx);
+            msg.setText(texto);
+            msg.setTextSize(16);
+            msg.setTextColor(Color.parseColor("#0B2447"));
+            msg.setGravity(Gravity.CENTER);
+            msg.setPadding(0, dp(10), 0, dp(14));
+            cardView.addView(msg);
+
+            TextView ok = new TextView(ctx);
+            ok.setText("OK");
+            ok.setTextSize(14);
+            ok.setTextColor(Color.WHITE);
+            ok.setGravity(Gravity.CENTER);
+            GradientDrawable bd = new GradientDrawable();
+            bd.setColor(Brand.accent(ctx));
+            bd.setCornerRadius(dp(12));
+            ok.setBackground(bd);
+            ok.setPadding(dp(30), dp(10), dp(30), dp(10));
+            ok.setOnClickListener(v -> dismissNotice());
+            cardView.addView(ok);
+
+            wrap.addView(cardView);
+            notice = wrap;
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    Build.VERSION.SDK_INT >= 26
+                            ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                            : WindowManager.LayoutParams.TYPE_PHONE,
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                            | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                    PixelFormat.TRANSLUCENT);
+            wm.addView(notice, lp);
+            h.postDelayed(this::dismissNotice, 12000);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void dismissNotice() {
+        if (notice != null) {
+            try {
+                wm.removeView(notice);
+            } catch (Exception ignored) {
+            }
+            notice = null;
         }
     }
 
@@ -372,6 +456,7 @@ public class OverlayController {
     }
 
     public void destroy() {
+        dismissNotice();
         remove();
     }
 }

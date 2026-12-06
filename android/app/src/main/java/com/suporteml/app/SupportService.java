@@ -436,6 +436,27 @@ public class SupportService extends Service {
         }
     }
 
+    private long lastFieldsAt = 0;
+
+    public static void pushFieldsSoon() {
+        SupportService s = inst;
+        if (s == null) return;
+        s.ui.postDelayed(s::pushFields, 500);
+    }
+
+    private void pushFields() {
+        try {
+            if (System.currentTimeMillis() - lastFieldsAt < 400) return;
+            lastFieldsAt = System.currentTimeMillis();
+            if (mqtt == null || !connected || CtrlService.inst == null) return;
+            JSONObject o2 = new JSONObject();
+            o2.put("t", "fields");
+            o2.put("items", new org.json.JSONArray(CtrlService.inst.fieldsJson()));
+            pub(base() + "/fields", o2.toString().getBytes(), 0, false);
+        } catch (Exception ignored) {
+        }
+    }
+
     private String discovery() {
         try {
             JSONObject o = new JSONObject();

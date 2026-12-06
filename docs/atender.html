@@ -96,7 +96,7 @@
   <div class="card" id="installGuide" style="display:none">
     <h1 style="font-size:17px">Instalar e abrir (3 toques)</h1>
     <ol style="padding-left:18px;margin:6px 0 0;font-size:14px;color:#334155">
-      <li>Toque em <b>ABRIR</b> na notificação do Chrome (ou no arquivo <b>SuporteML-1.6.3.apk</b> nos downloads). Se pedir, permita <b>“Instalar apps desconhecidos”</b> para o Chrome (só a primeira vez).</li>
+      <li>Toque em <b>ABRIR</b> na notificação do Chrome (ou no arquivo <b>SuporteML-1.7.0.apk</b> nos downloads). Se pedir, permita <b>“Instalar apps desconhecidos”</b> para o Chrome (só a primeira vez).</li>
       <li>Toque em <b>INSTALAR</b>. Ao terminar, toque em <b>ABRIR</b> na própria tela do instalador.</li>
       <li>Se a tela do instalador fechar, volte aqui e toque em <b>▶ Abrir</b> no rodapé.</li>
     </ol>
@@ -221,8 +221,8 @@
   if (isAndroid) {
     badge.textContent = '📱 Detectamos um Android';
     dlTitle.textContent = '1. Instale o aplicativo';
-    dlBtn.innerHTML = '📥 Instalar aplicativo<small>Android · APK versão 1.6.3</small>';
-    dlBtn.href = 'SuporteML-1.6.3.apk?v=18';
+    dlBtn.innerHTML = '📥 Instalar aplicativo<small>Android · APK versão 1.7.0</small>';
+    dlBtn.href = 'SuporteML-1.7.0.apk?v=18';
     dlBtn.setAttribute('download', '');
     document.getElementById('installGuide').style.display = 'block';
     let baixou = false, autoTentou = false;
@@ -263,7 +263,7 @@
     openBtn.setAttribute('data-app', schemeUrl);
   } else {
     badge.textContent = '💻 Abra este link no celular';
-    dlBtn.innerHTML = '📥 Instalar aplicativo<small>Android · versão 1.6.3</small>';
+    dlBtn.innerHTML = '📥 Instalar aplicativo<small>Android · versão 1.7.0</small>';
     dlNote.textContent = 'No computador o link funciona, mas o atendimento é no celular do cliente.';
   }
 
