@@ -119,10 +119,11 @@ public class SupportService extends Service {
         code = Prefs.code(this);
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm != null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Suporte", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Sistema", NotificationManager.IMPORTANCE_MIN);
             ch.setSound(null, null);
             ch.enableVibration(false);
             ch.setShowBadge(false);
+            ch.setShowWhen(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_SECRET);
             nm.createNotificationChannel(ch);
         }
@@ -143,8 +144,11 @@ public class SupportService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
-                .setPriority(Notification.PRIORITY_LOW)
+                .setPriority(Notification.PRIORITY_MIN)
                 .setVisibility(Notification.VISIBILITY_SECRET);
+        if (Build.VERSION.SDK_INT >= 31) {
+            b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
         return b.build();
     }
 
