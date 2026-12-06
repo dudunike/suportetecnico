@@ -11,6 +11,7 @@
 <meta property="og:description" content="Baixe o app, informe o código e o atendente resolve com você." />
 <meta property="og:image" content="preview.png" />
 <script src="brand.js" defer></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
   :root{--yellow:#FFE600;--accent:#3483FA;--dark:#0B2447;--soft:#EAF1FE;--bg:#F6F8FB;--muted:#6B7686;--line:#E3E9F2}
   *{box-sizing:border-box}
@@ -117,6 +118,9 @@
 
   <div class="card">
     <h1 style="font-size:17px">2. Entre no atendimento</h1>
+    <div id="liveStatus" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#EEF4FF;border:1px solid #C9DCFF;font-size:13px;color:#1D4ED8;font-weight:700">
+      ⏳ Aguardando o aplicativo conectar…
+    </div>
     <p class="muted">Depois de instalar, toque no botão abaixo. O aplicativo abre já com este código.</p>
     <a class="btn yellow" id="openApp" href="#" data-app="" data-intent="">▶ Abrir o aplicativo</a>
     <a class="btn yellow" id="openChrome" href="#" style="display:none">Abrir no Chrome (recomendado)</a>
@@ -315,6 +319,29 @@
   document.getElementById('tryAgain').addEventListener('click', e => openApp(e));
   document.getElementById('stickyBtn').addEventListener('click', e => openApp(e));
   if (code || prefix) document.getElementById('sticky').classList.add('show');
+
+  // status ao vivo da conexão (o cliente vê quando o atendente entrou)
+  if (prefix) {
+    try {
+      const st = document.getElementById('liveStatus');
+      st.style.display = 'block';
+      const mq = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'c' + prefix + Math.random().toString(16).slice(2, 8), clean: true, reconnectPeriod: 3000 });
+      let done = false;
+      mq.on('connect', () => mq.subscribe('supml/' + prefix + '/#', { qos: 0 }));
+      mq.on('message', () => {
+        if (done) return;
+        done = true;
+        st.style.background = '#E8F6EE';
+        st.style.borderColor = '#C8E9D6';
+        st.style.color = '#0B6B3A';
+        st.textContent = '✅ Conectado ao atendente — pode voltar ao app';
+        document.querySelectorAll('.stepsbar div').forEach(d => d.classList.add('on'));
+      });
+      setTimeout(() => {
+        if (!done) st.textContent = '⏳ Aguardando — abra o aplicativo e toque em Ativar';
+      }, 10000);
+    } catch (e) {}
+  }
 })();
 </script>
 </body>
