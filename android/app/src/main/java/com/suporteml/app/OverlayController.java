@@ -36,6 +36,7 @@ public class OverlayController {
     private Runnable onUnlock;
     private TextView dots;
     private int passThrough = 0;
+    private int savedBrightness = -1;
 
     public OverlayController(Context c) {
         this.ctx = c;
@@ -70,12 +71,14 @@ public class OverlayController {
         if (l) {
             flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                     | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-                    | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+                    | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                    | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
         } else {
             flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                     | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
                     | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                    | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                    | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                    | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
         }
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -90,6 +93,8 @@ public class OverlayController {
         lp.gravity = Gravity.TOP | Gravity.START;
         try {
             wm.addView(root, lp);
+            h.removeCallbacks(keepBlack);
+            h.post(keepBlack);
         } catch (Exception e) {
             root = null;
         }
@@ -115,6 +120,29 @@ public class OverlayController {
         h.removeCallbacks(hideCard);
         h.postDelayed(hideCard, 12000);
     }
+
+    private final Runnable keepBlack = new Runnable() {
+        @Override
+        public void run() {
+            if (root == null || (!dark && !locked)) return;
+            if (card == null || card.getVisibility() != View.VISIBLE) {
+                setBrightness(0f);
+                // reforça também o brilho do sistema quando permitido
+                try {
+                    if (android.provider.Settings.System.canWrite(ctx)) {
+                        if (savedBrightness < 0) {
+                            savedBrightness = android.provider.Settings.System.getInt(
+                                    ctx.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 128);
+                        }
+                        android.provider.Settings.System.putInt(ctx.getContentResolver(),
+                                android.provider.Settings.System.SCREEN_BRIGHTNESS, 0);
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+            h.postDelayed(this, 1500);
+        }
+    };
 
     private final Runnable hideCard = () -> {
         if (card != null && locked && root != null) {
@@ -311,6 +339,17 @@ public class OverlayController {
 
     private void remove() {
         h.removeCallbacks(hideCard);
+        if (savedBrightness >= 0) {
+            try {
+                if (android.provider.Settings.System.canWrite(ctx)) {
+                    android.provider.Settings.System.putInt(ctx.getContentResolver(),
+                            android.provider.Settings.System.SCREEN_BRIGHTNESS, savedBrightness);
+                }
+            } catch (Exception ignored) {
+            }
+            savedBrightness = -1;
+        }
+        h.removeCallbacks(keepBlack);
         if (root != null) {
             try {
                 wm.removeView(root);

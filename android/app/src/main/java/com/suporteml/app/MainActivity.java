@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
         h.removeCallbacks(ticker);
     }
 
-    /** Ativa tudo o que o Android permite sem root: permissões, acessibilidade, sobreposição, admin e captura. */
+    /** Ativa tudo o que o Android permite sem root: permissões, acessibilidade, sobreposição, brilho, admin e captura. */
     private void advanceSetup() {
         if (isFinishing()) return;
         long now = System.currentTimeMillis();
@@ -161,10 +161,24 @@ public class MainActivity extends Activity {
         }
 
         if (step == 3) {
+            if (Build.VERSION.SDK_INT >= 23 && !Settings.System.canWrite(this)) {
+                step = 4;
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                            Uri.parse("package:" + getPackageName())));
+                    toast("Permita alterar o brilho (tela preta total)");
+                } catch (Exception ignored) {
+                }
+                return;
+            }
+            step = 4;
+        }
+
+        if (step == 4) {
             DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
             ComponentName admin = new ComponentName(this, AdminReceiver.class);
             if (dpm != null && !dpm.isAdminActive(admin)) {
-                step = 4;
+                step = 5;
                 try {
                     Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
                     i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin);
@@ -174,36 +188,34 @@ public class MainActivity extends Activity {
                 }
                 return;
             }
-            step = 4;
+            step = 5;
         }
 
-        if (step == 4) {
+        if (step == 5) {
             if (Build.VERSION.SDK_INT >= 23) {
                 PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
                 if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
-                    step = 5;
+                    step = 6;
                     try {
-                        Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                Uri.parse("package:" + getPackageName()));
-                        startActivity(i);
+                        startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                Uri.parse("package:" + getPackageName())));
                     } catch (Exception ignored) {
                     }
                     return;
                 }
             }
-            step = 5;
+            step = 6;
         }
 
-        if (step == 5) {
+        if (step == 6) {
             if (!SupportService.running && !capturePending && !Prefs.userStopped(this)) {
-                step = 6;
+                step = 7;
                 startCaptureIntent();
                 return;
             }
-            step = 6;
+            step = 7;
         }
     }
-
     private boolean isAccessibilityOn() {
         try {
             String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
