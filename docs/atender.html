@@ -87,7 +87,8 @@
     <h1 style="font-size:17px">2. Entre no atendimento</h1>
     <p class="muted">Depois de instalar, toque no botão abaixo. O aplicativo abre já com este código.</p>
     <a class="btn yellow" id="openApp" href="#" data-app="" data-intent="">▶ Abrir o aplicativo</a>
-    <a class="btn ghost" id="openChrome" href="#" style="display:none">Abrir no navegador (Chrome)</a>
+    <a class="btn yellow" id="openChrome" href="#" style="display:none">Abrir no Chrome (recomendado)</a>
+    <a class="btn ghost" id="copyPage" href="#" style="display:none">Copiar link para colar no Chrome</a>
     <div class="fallback" id="fallback">
       <b>O app não abriu?</b><br>
       Abra o <b>Suporte Técnico</b> na tela inicial do celular. O código aparece lá — informe ao atendente.
@@ -142,13 +143,20 @@
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(ua);
 
-  const webview = /(wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/)/i.test(ua);
+  const webview = /(; wv\)|Version\/4\.0|FBAN|FBAV|Instagram|WhatsApp|Line\/|Twitter|Snapchat)/i.test(ua);
   if (webview) {
     const note = document.getElementById('inAppNote');
     note.classList.add('show');
     note.innerHTML = '<b>Abra no navegador do celular</b><br>Você está no navegador do WhatsApp/Instagram. Toque no menu <b>⋮</b> e escolha <b>Abrir no Chrome</b> — ou use o botão abaixo.';
     const ch = document.getElementById('openChrome');
     ch.style.display = 'block';
+    const cp = document.getElementById('copyPage');
+    cp.style.display = 'block';
+    cp.addEventListener('click', async e => {
+      e.preventDefault();
+      try { await navigator.clipboard.writeText(location.href); cp.textContent = 'Link copiado — cole no Chrome'; }
+      catch (err) { cp.textContent = 'Copie o endereço da barra'; }
+    });
     ch.addEventListener('click', e => {
       e.preventDefault();
       const target = location.href;
