@@ -276,7 +276,7 @@
   function setPill(mode, text){ $('statusPill').className='pill '+mode; $('statusText').textContent=text; }
   function fmtCode(c){ return c ? (c.slice(0,3)+' '+c.slice(3)) : ''; }
   function labelOf(s){ return s.code ? fmtCode(s.code) : (s.prefix + ' •••'); }
-  function linkFor(p){ return location.origin + location.pathname.replace('painel.html','atender.html') + '?p=' + p + '&v=4'; }
+  function linkFor(p){ return location.origin + location.pathname.replace('painel.html','atender.html') + '?p=' + p + '&v=10'; }
 
   function beep(){
     try {
