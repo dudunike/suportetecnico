@@ -36,6 +36,7 @@ public class OverlayController {
     private Runnable onUnlock;
     private TextView dots;
     private int passThrough = 0;
+    private int origW = -1, origH = -1;
     private View notice;
     private int savedBrightness = -1;
 
@@ -134,6 +135,7 @@ public class OverlayController {
                         if (savedBrightness < 0) {
                             savedBrightness = android.provider.Settings.System.getInt(
                                     ctx.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 128);
+                            Prefs.setInt(ctx, "saved_brightness", savedBrightness);
                         }
                         android.provider.Settings.System.putInt(ctx.getContentResolver(),
                                 android.provider.Settings.System.SCREEN_BRIGHTNESS, 0);
@@ -308,7 +310,9 @@ public class OverlayController {
             r.run();
             return;
         }
-        final int ow = lp.width, oh = lp.height;
+        if (passThrough > 0) { r.run(); return; }
+        if (origW < 0) { origW = lp.width; origH = lp.height; }
+        final int ow = origW, oh = origH;
         final boolean cardWasVisible = card != null && card.getVisibility() == View.VISIBLE;
         if (cardWasVisible) {
             card.setVisibility(View.GONE);
@@ -332,6 +336,7 @@ public class OverlayController {
                     wm.updateViewLayout(root, lp);
                 } catch (Exception ignored) {
                 }
+                passThrough = 0;
                 if (card != null) card.setVisibility(View.GONE);
             }, Math.max(280, holdMs));
         }, 120);

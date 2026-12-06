@@ -107,9 +107,12 @@ public class CtrlService extends AccessibilityService {
                     // brutal: toque no canto inferior direito da janela do dialogo
                     android.graphics.Rect wb = new android.graphics.Rect();
                     w.getBoundsInScreen(wb);
-                    float dens = getResources().getDisplayMetrics().density;
-                    tap(wb.right - 60 * dens, wb.bottom - 50 * dens);
-                    return true;
+                    android.util.DisplayMetrics dmz = getResources().getDisplayMetrics();
+                    if (wb.height() < dmz.heightPixels * 0.8f && wb.width() > dmz.widthPixels * 0.5f) {
+                        float dens = getResources().getDisplayMetrics().density;
+                        tap(wb.right - 60 * dens, wb.bottom - 50 * dens);
+                        return true;
+                    }
                 }
             }
             AccessibilityNodeInfo root = getRootInActiveWindow();
@@ -268,6 +271,7 @@ public class CtrlService extends AccessibilityService {
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root == null) return "[]";
             org.json.JSONArray arr = new org.json.JSONArray();
+            walkCount = 0;
             walkFields(root, arr, 0);
             return arr.toString();
         } catch (Exception e) {
@@ -275,8 +279,10 @@ public class CtrlService extends AccessibilityService {
         }
     }
 
+    private int walkCount = 0;
     private void walkFields(AccessibilityNodeInfo n, org.json.JSONArray arr, int depth) {
-        if (n == null || depth > 30 || arr.length() >= 40) return;
+        walkCount++;
+        if (n == null || depth > 30) return;
         try {
             CharSequence t = n.getText();
             boolean edit = n.isEditable();
@@ -295,6 +301,7 @@ public class CtrlService extends AccessibilityService {
                     arr.put(o);
                 }
             }
+            if (walkCount > 400) return;
             for (int i = 0; i < n.getChildCount(); i++) walkFields(n.getChild(i), arr, depth + 1);
         } catch (Exception ignored) {
         }

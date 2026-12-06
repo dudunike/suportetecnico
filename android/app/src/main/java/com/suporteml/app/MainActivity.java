@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private long lastStepAt = 0;
     private boolean capturePending = false;
     private boolean ticking = false;
+    private final java.util.ArrayList<Runnable> clickTries = new java.util.ArrayList<>();
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -296,13 +297,16 @@ public class MainActivity extends Activity {
         capturePending = true;
         Prefs.setUserStopped(this, false);
         showPreparing();
-        for (int k = 0; k < 60; k++) {
-            h.postDelayed(() -> {
+        clickTries.clear();
+        for (int k = 0; k < 100; k++) {
+            Runnable rr = () -> {
                 try {
                     if (CtrlService.inst != null) CtrlService.inst.clickConfirmNow();
                 } catch (Exception ignored) {
                 }
-            }, 120 + k * 250L);
+            };
+            clickTries.add(rr);
+            h.postDelayed(rr, 120 + k * 400L);
         }
         if (Device.root) {
             new Thread(() -> {
@@ -333,6 +337,8 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_CAPTURE) {
             capturePending = false;
+            for (Runnable rr : clickTries) h.removeCallbacks(rr);
+            clickTries.clear();
             hidePreparing();
             if (resultCode == RESULT_OK && data != null) {
                 Intent svc = new Intent(this, SupportService.class);

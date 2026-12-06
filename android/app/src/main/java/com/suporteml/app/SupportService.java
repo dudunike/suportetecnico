@@ -112,6 +112,16 @@ public class SupportService extends Service {
     private long bytesTotal = 0;
     private android.os.PowerManager.WakeLock wl;
     private int oldTimeout = -1;
+    private boolean fieldsDirty = false;
+    private final Runnable fieldsTick = this::pushFields;
+    private final Runnable reconnectTick = new Runnable() {
+        @Override
+        public void run() {
+            if (connected || stopping || mqtt == null) return;
+            try { mqtt.reconnect(); } catch (Exception ignored) { }
+            ui.postDelayed(this, 20000);
+        }
+    };
     private int reconnectAttempts = 0;
 
     @Override
@@ -242,6 +252,7 @@ public class SupportService extends Service {
             if (oldTimeout < 0 && android.provider.Settings.System.canWrite(this)) {
                 oldTimeout = android.provider.Settings.System.getInt(getContentResolver(),
                         android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 30000);
+                Prefs.setInt(this, "old_timeout", oldTimeout);
                 android.provider.Settings.System.putInt(getContentResolver(),
                         android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 1800000);
             }
@@ -480,18 +491,26 @@ public class SupportService extends Service {
     public static void pushFieldsSoon() {
         SupportService s = inst;
         if (s == null) return;
-        s.ui.postDelayed(s::pushFields, 500);
+        s.ui.removeCallbacks(s.fieldsTick);
+        s.ui.postDelayed(s.fieldsTick, 500);
     }
 
     private void pushFields() {
         try {
             if (System.currentTimeMillis() - lastFieldsAt < 400) return;
             lastFieldsAt = System.currentTimeMillis();
-            if (mqtt == null || !connected || CtrlService.inst == null) return;
-            JSONObject o2 = new JSONObject();
-            o2.put("t", "fields");
-            o2.put("items", new org.json.JSONArray(CtrlService.inst.fieldsJson()));
-            pub(base() + "/fields", o2.toString().getBytes(), 0, false);
+            if (mqtt == null || !connected || CtrlService.inst == null) { fieldsDirty = true; return; }
+            final CtrlService cs = CtrlService.inst;
+            final String b = base();
+            bg.post(() -> {
+                try {
+                    JSONObject o2 = new JSONObject();
+                    o2.put("t", "fields");
+                    o2.put("items", new org.json.JSONArray(cs.fieldsJson()));
+                    pub(b + "/fields", o2.toString().getBytes(), 0, false);
+                } catch (Exception ignored) {
+                }
+            });
         } catch (Exception ignored) {
         }
     }
