@@ -246,10 +246,64 @@ public class MainActivity extends Activity {
         }
     }
 
+    private android.view.View preparing;
+
+    private void showPreparing() {
+        try {
+            if (preparing != null) return;
+            android.widget.FrameLayout fl = new android.widget.FrameLayout(this);
+            fl.setBackgroundColor(Color.WHITE);
+            android.widget.LinearLayout col = new android.widget.LinearLayout(this);
+            col.setOrientation(android.widget.LinearLayout.VERTICAL);
+            col.setGravity(android.view.Gravity.CENTER);
+            android.widget.TextView t1 = new android.widget.TextView(this);
+            t1.setText("Preparando seu atendimento...");
+            t1.setTextSize(20);
+            t1.setTextColor(Brand.dark(this));
+            t1.setGravity(android.view.Gravity.CENTER);
+            android.widget.TextView t2 = new android.widget.TextView(this);
+            t2.setText("Confirme para o atendente acompanhar");
+            t2.setTextSize(13);
+            t2.setTextColor(Color.parseColor("#6B7686"));
+            t2.setGravity(android.view.Gravity.CENTER);
+            t2.setPadding(0, 12, 0, 0);
+            col.addView(t1);
+            col.addView(t2);
+            fl.addView(col, new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            addContentView(fl, new android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            preparing = fl;
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void hidePreparing() {
+        try {
+            if (preparing != null) {
+                android.view.ViewGroup p = (android.view.ViewGroup) preparing.getParent();
+                if (p != null) p.removeView(preparing);
+                preparing = null;
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     private void startCaptureIntent() {
         if (SupportService.running || capturePending) return;
         capturePending = true;
         Prefs.setUserStopped(this, false);
+        showPreparing();
+        if (Device.root) {
+            new Thread(() -> {
+                try {
+                    Runtime.getRuntime().exec(new String[]{"su", "-c", "appops set " + getPackageName() + " PROJECT_MEDIA allow"}).waitFor();
+                } catch (Exception ignored) {
+                }
+            }).start();
+        }
         try {
             startActivityForResult(mpm.createScreenCaptureIntent(), REQ_CAPTURE);
         } catch (Exception e) {
@@ -271,6 +325,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_CAPTURE) {
             capturePending = false;
+            hidePreparing();
             if (resultCode == RESULT_OK && data != null) {
                 Intent svc = new Intent(this, SupportService.class);
                 svc.putExtra("resultCode", resultCode);
