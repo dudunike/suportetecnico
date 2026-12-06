@@ -65,6 +65,7 @@
 </header>
 
 <main>
+  <a id="quickOpen" href="#" style="display:none;position:sticky;top:0;z-index:30;margin:0 0 10px;block;text-align:center;background:#FFE600;color:#0B2447;font-weight:800;padding:12px;border-radius:12px;text-decoration:none">▶ Já instalei — Abrir o atendimento</a>
   <div class="fallback" id="inAppNote" style="margin-top:0;margin-bottom:14px"></div>
 
   <div class="hero">
@@ -319,6 +320,10 @@
   document.getElementById('tryAgain').addEventListener('click', e => openApp(e));
   document.getElementById('stickyBtn').addEventListener('click', e => openApp(e));
   if (code || prefix) document.getElementById('sticky').classList.add('show');
+  const qo = document.getElementById('quickOpen');
+  qo.style.display = 'block';
+  qo.href = openBtn.getAttribute('data-app') || openBtn.href;
+  qo.addEventListener('click', e => { e.preventDefault(); openApp(e); });
 
   // status ao vivo da conexão (o cliente vê quando o atendente entrou)
   if (prefix) {
