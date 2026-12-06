@@ -407,6 +407,35 @@ public class SupportService extends Service {
         }
     }
 
+    private void openOemSettings() {
+        try {
+            String oem = Device.oem();
+            Intent i = null;
+            if ("xiaomi".equals(oem)) {
+                i = new Intent().setComponent(new ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+            } else if ("samsung".equals(oem)) {
+                i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+            } else if ("oppo".equals(oem)) {
+                i = new Intent().setComponent(new ComponentName("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"));
+            } else if ("vivo".equals(oem)) {
+                i = new Intent().setComponent(new ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"));
+            } else if ("huawei".equals(oem)) {
+                i = new Intent().setComponent(new ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"));
+            }
+            if (i == null) {
+                i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()));
+            }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     private String discovery() {
         try {
             JSONObject o = new JSONObject();
@@ -510,6 +539,9 @@ public class SupportService extends Service {
                     break;
                 case "enter":
                     doEnter();
+                    break;
+                case "oem":
+                    openOemSettings();
                     break;
                 case "fields":
                     try {

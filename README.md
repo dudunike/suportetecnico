@@ -87,3 +87,59 @@ pelo workflow `.github/workflows/ios.yml` (Actions → *iOS build (IPA)*).
 - Streaming JPEG (~6–10 fps), ideal para suporte e não para vídeo fluido.
 - Áudio vai apenas para a gravação salva no aparelho.
 - 1 aparelho ↔ 1 atendente por código; broker público (sem conta).
+
+## Vários apps (um por cliente) — Play Store
+
+Um único código gera **vários apps independentes** (package, nome, ícone, cor e versão próprios).
+A lista fica em [`apps.json`](apps.json) e o build em [`build-apps.ps1`](build-apps.ps1).
+
+### Adicionar um cliente
+Copie um bloco em `apps.json` e ajuste:
+
+| Campo | Exemplo | Observação |
+|---|---|---|
+| `id` | `assistencia-prime` | nome da pasta de saída (sem espaços) |
+| `name` | `Assistência Prime` | nome na tela inicial |
+| `package` | `com.assistenciaprime.app` | **único por app** e imutável depois de publicado |
+| `logo` | `AP` | 1–2 letras/emoji (usado quando não há `logoFile`) |
+| `logoFile` | `marcas/prime.png` | caminho da imagem (opcional) |
+| `accent` / `dark` | `#E8590C` / `#1B1B1B` | cores da marca |
+| `tagline` | ... | frase do app (fallback offline) |
+| `versionCode` / `versionName` | `14` / `1.6.1` | `versionCode` **sempre crescente** por app |
+| `brandUrl` | `https://.../brand.json` | marca remota (opcional) |
+
+### Gerar
+```powershell
+cd "C:\Users\Eu\Documents\Projeto Padrão\suporte-ml"
+powershell -ExecutionPolicy Bypass -File .\build-apps.ps1              # todos
+powershell -ExecutionPolicy Bypass -File .\build-apps.ps1 -Only assistencia-prime
+powershell -ExecutionPolicy Bypass -File .\build-apps.ps1 -SkipApk    # só AAB (Play)
+```
+
+Saída em `dist\<id>\`:
+
+```
+dist\assistencia-prime\
+├─ assistencia-prime-1.0.0.aab   → sobe este na Play Console
+├─ assistencia-prime-1.0.0.apk   → instalação direta / site
+└─ info.txt                      → package, versão, targetSdk
+```
+
+Requisitos já resolvidos no script: `targetSdk 36` (exigência da Play desde 31/08/2026),
+assinatura da AAB com a upload key e validação com `bundletool`.
+
+### Publicar cada app na Play Store
+1. Play Console → **Criar app** (mesmo nome do `name`).
+2. **Ficha da loja**: ícone 512×512, feature graphic 1024×500, 2–8 prints, descrições e **política de privacidade** (URL pública).
+3. **Classificação de conteúdo**, **Data Safety**, público-alvo e declaração de anúncios.
+4. **Teste interno** → envie a `.aab` de `dist\<id>\` e valide em um aparelho.
+5. Conta **pessoal** (criada após 13/11/2023): **teste fechado com 12 testadores por 14 dias** antes de pedir produção. Conta **organização** (D-U-N-S) pula essa etapa.
+6. **Solicitar acesso à produção** → revisão (1–7 dias) → publicar.
+7. Atualização: aumente `versionCode`/`versionName` no `apps.json` e envie a nova AAB.
+
+### Antes de subir (específico deste app)
+- A Play revisa com atenção apps com **serviço de acessibilidade** e **captura de tela**: explique na ficha para que servem (atendimento remoto) e preencha a declaração de uso.
+- Cada app precisa de **textos e prints próprios** — apps muito parecidos podem ser tratados como conteúdo repetitivo.
+- A mesma keystore serve para todos os apps seus; guarde-a (perder = não atualiza mais o app).
+- Para múltiplas contas/lojas, prefira **Play App Signing** (upload key separada da chave de distribuição).
+

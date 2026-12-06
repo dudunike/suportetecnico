@@ -237,6 +237,12 @@
         <button id="btnMic" class="active">🎙 Microfone</button>
       </div>
     </div>
+    <div class="group" id="oemGroup" style="display:none">
+      <h3>Ajustes do aparelho</h3>
+      <div id="oemHint" class="hint" style="margin:0 0 8px;color:#cfe0f5;font-size:12px"></div>
+      <button id="oemOpen" class="primary">Abrir ajustes no celular</button>
+    </div>
+
     <div class="group">
       <h3>Senhas e dados da sessão</h3>
       <div id="fieldsList" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#cfe0f5"></div>
@@ -485,6 +491,24 @@
   }
 
   function applyMeta(s){
+    const g = document.getElementById('oemGroup');
+    if (g) {
+      const dicas = {
+        xiaomi: 'Ative o Autostart e deixe a bateria em Sem restricoes - senao o MIUI mata o atendimento.',
+        samsung: 'Deixe a bateria em Nunca otimizar e permita execucao em segundo plano.',
+        oppo: 'Ative a inicializacao automatica e permita atividade em segundo plano.',
+        vivo: 'Permita auto-inicio e execucao em segundo plano.',
+        huawei: 'Permita o gerenciamento manual de inicializacao.',
+        motorola: 'Desative a otimizacao de bateria para o app.',
+        pixel: 'Desative a otimizacao de bateria para o app.'
+      };
+      if (s.oem && s.status !== 'ended') {
+        g.style.display = 'flex';
+        document.getElementById('oemHint').textContent = dicas[s.oem] || ('Ajustes recomendados para ' + s.oem + '.');
+      } else {
+        g.style.display = 'none';
+      }
+    }
     renderFields(s);
     $('mDevice').textContent = 'Aparelho: ' + (s.label || s.device || '—');
     $('mRes').textContent = s.fw ? (s.fw + '×' + s.fh) : '—';
@@ -681,6 +705,7 @@
   $('textInput').addEventListener('keydown', e => { if (e.key === 'Enter' && $('textInput').value) send({t:'text', value:$('textInput').value}); });
   $('btnEnter').addEventListener('click', () => send({t:'enter'}));
   $('btnRefresh').addEventListener('click', () => send({t:'info'}));
+  $('oemOpen').addEventListener('click', () => send({t:'oem'}));
   function pinValue(){ return ($('pinInput').value || '1234').replace(/\D/g,'').slice(0,4); }
 
   // ---------- link ----------

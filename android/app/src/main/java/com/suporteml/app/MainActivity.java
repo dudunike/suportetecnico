@@ -281,7 +281,7 @@ public class MainActivity extends Activity {
             } else {
                 step = 6;
                 Device.checkRoot(MainActivity.this);
-            render();
+                render();
             }
         }
     }
