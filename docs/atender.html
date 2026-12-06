@@ -208,6 +208,11 @@
     const https = openBtn.getAttribute('data-intent') || url;
     try {
       window.location.href = scheme;
+      const ifr = document.createElement('iframe');
+      ifr.style.display = 'none';
+      ifr.src = scheme;
+      document.body.appendChild(ifr);
+      setTimeout(() => { try { ifr.remove(); } catch (e0) {} }, 2000);
     } catch (err) {}
     if (isAndroid) {
       setTimeout(() => { if (!opened && !document.hidden) { try { window.location.href = intent; } catch (e1) {} } }, 900);

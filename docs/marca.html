@@ -59,6 +59,10 @@
 
       <label>Slogan (tela inicial)</label>
       <input type="text" id="fTagline" maxlength="70" />
+      <label>Título grande da página</label>
+      <input type="text" id="fHeroTitle" maxlength="70" />
+      <label>Texto abaixo do título</label>
+      <input type="text" id="fHeroText" maxlength="140" />
 
       <label>Subtítulo do topo</label>
       <input type="text" id="fSubtitle" maxlength="40" />
@@ -68,6 +72,8 @@
 
       <label>Logo em imagem (URL/PNG — vale no site e no favicon)</label>
       <input type="text" id="fLogoUrl" placeholder="https://.../logo.png" />
+      <label>Ou envie a imagem da logo</label>
+      <input type="file" id="fLogoFile" accept="image/png,image/jpeg,image/svg+xml" />
 
       <div class="cols">
         <div><label>Cor principal</label><input type="color" id="fAccent" /></div>
@@ -158,7 +164,7 @@
     $('pvFoot').textContent = brand.footer;
   }
 
-  ['fName','fTagline','fSubtitle','fLogo','fAccent','fDark','fFooter','fWhats'].forEach(id => {
+  ['fName','fTagline','fSubtitle','fLogo','fAccent','fDark','fFooter','fWhats','fHeroTitle','fHeroText'].forEach(id => {
     $(id).addEventListener('input', read);
   });
 
@@ -167,7 +173,8 @@
 
   const json = () => JSON.stringify({
     name: brand.name, tagline: brand.tagline, subtitle: brand.subtitle, logo: brand.logo,
-    accent: brand.accent, dark: brand.dark, soft: brand.soft, footer: brand.footer, whatsapp: brand.whatsapp, logoUrl: brand.logoUrl || ''
+    accent: brand.accent, dark: brand.dark, soft: brand.soft, footer: brand.footer, whatsapp: brand.whatsapp,
+    logoUrl: brand.logoUrl || '', heroTitle: brand.heroTitle || '', heroText: brand.heroText || ''
   }, null, 2);
 
   $('saveLocal').addEventListener('click', () => {
@@ -198,6 +205,24 @@
   $('ghEdit').addEventListener('click', () => {
     window.open('https://github.com/dudunike/suportetecnico/edit/master/docs/brand.json', '_blank');
   });
+
+  const fileEl = document.getElementById('fLogoFile');
+  if (fileEl) {
+    fileEl.addEventListener('change', () => {
+      const f = fileEl.files && fileEl.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        brand.logoUrl = r.result;
+        document.getElementById('fLogoUrl').value = '(imagem enviada)';
+        const pv = document.getElementById('pvLogo');
+        if (pv) pv.innerHTML = '<img alt="" style="width:100%;height:100%;object-fit:contain" src="' + brand.logoUrl + '">';
+        if (window.Brand && window.Brand.apply) window.Brand.apply(brand);
+        document.getElementById('okMsg').textContent = 'Logo carregada. Baixe o brand.json e rode o personalizar.bat para o icone do APK.';
+      };
+      r.readAsDataURL(f);
+    });
+  }
 })();
 </script>
 </body>

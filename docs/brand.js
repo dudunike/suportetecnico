@@ -10,7 +10,10 @@
     soft: '#EAF1FE',
     footer: 'projeto de @dudunike',
     whatsapp: '',
-    logoUrl: ''
+    logoUrl: '',
+    heroTitle: '',
+    heroText: '',
+    about: ''
   };
 
   function shade(hex, pct) {
@@ -33,7 +36,17 @@
     document.querySelectorAll('[data-brand="name"]').forEach(el => el.textContent = b.name);
     document.querySelectorAll('[data-brand="tagline"]').forEach(el => el.textContent = b.tagline);
     document.querySelectorAll('[data-brand="subtitle"]').forEach(el => el.textContent = b.subtitle);
-    document.querySelectorAll('[data-brand="logo"]').forEach(el => el.textContent = b.logo);
+    document.querySelectorAll('[data-brand="logo"]').forEach(el => {
+      if (b.logoUrl) {
+        el.innerHTML = '<img alt="" style="width:100%;height:100%;object-fit:contain" src="' + b.logoUrl + '">';
+        el.style.background = 'transparent';
+      } else {
+        el.textContent = b.logo;
+      }
+    });
+    document.querySelectorAll('[data-brand="heroTitle"]').forEach(el => el.textContent = b.heroTitle || b.tagline);
+    document.querySelectorAll('[data-brand="heroText"]').forEach(el => el.textContent = b.heroText || '');
+    document.querySelectorAll('[data-brand="about"]').forEach(el => el.textContent = b.about || '');
     document.querySelectorAll('[data-brand="footer"]').forEach(el => el.innerHTML = b.footer);
 
     const setIcon = (href) => {
