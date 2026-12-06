@@ -5,6 +5,7 @@
     [string]$Dark = "#0B2447",
     [string]$Subtitle = "ATENDIMENTO",
     [string]$Tagline = "",
+    [string]$LogoFile = "",
     [switch]$NoPush
 )
 
@@ -13,6 +14,11 @@ $root = "C:\Users\Eu\Documents\Projeto Padrão\suporte-ml"
 $res = "$root\android\app\src\main\res"
 $docs = "$root\docs"
 Add-Type -AssemblyName System.Drawing
+
+$logoBmp = $null
+if ($LogoFile -ne "" -and (Test-Path $LogoFile)) {
+    try { $logoBmp = [System.Drawing.Image]::FromFile((Resolve-Path $LogoFile)) } catch { Write-Host "aviso: nao abriu a logo" }
+}
 
 $Name = $Name.Trim()
 $Logo = $Logo.Trim()
@@ -40,9 +46,20 @@ function New-Icon([string]$file, [int]$size, [bool]$transparent) {
     $fmt = New-Object System.Drawing.StringFormat
     $fmt.Alignment = 'Center'
     $fmt.LineAlignment = 'Center'
-    $rect = New-Object System.Drawing.RectangleF 0, ($size * 0.03), $size, $size
-    $brush = New-Object System.Drawing.SolidBrush $fg
-    $g.DrawString($Logo, $font, $brush, $rect, $fmt)
+    if ($logoBmp -ne $null) {
+        $pad = $size * 0.22
+        $box = $size - (2 * $pad)
+        $ratio = [Math]::Min($box / $logoBmp.Width, $box / $logoBmp.Height)
+        $w = [int]($logoBmp.Width * $ratio)
+        $h = [int]($logoBmp.Height * $ratio)
+        $x = [int](($size - $w) / 2)
+        $y = [int](($size - $h) / 2)
+        $g.DrawImage($logoBmp, $x, $y, $w, $h)
+    } else {
+        $rect = New-Object System.Drawing.RectangleF 0, ($size * 0.03), $size, $size
+        $brush = New-Object System.Drawing.SolidBrush $fg
+        $g.DrawString($Logo, $font, $brush, $rect, $fmt)
+    }
     $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $bmp.Dispose()
 }
@@ -93,6 +110,18 @@ $xml = [regex]::Replace($xml, '<string name="app_name">.*?</string>', "<string n
 # marca do site/app
 $brandPath = "$docs\brand.json"
 $brand = @{ name = $Name; tagline = $Tagline; subtitle = $Subtitle; logo = $Logo; accent = $Accent; dark = $Dark; soft = "#EAF1FE"; footer = ""; whatsapp = ""; logoUrl = "" }
+if ($logoBmp -ne $null) {
+    $sq = New-Object System.Drawing.Bitmap 512, 512
+    $sg = [System.Drawing.Graphics]::FromImage($sq)
+    $sg.SmoothingMode = 'AntiAlias'
+    $sg.Clear([System.Drawing.ColorTranslator]::FromHtml($Accent))
+    $r3 = [Math]::Min(380 / $logoBmp.Width, 380 / $logoBmp.Height)
+    $w3 = [int]($logoBmp.Width * $r3); $h3 = [int]($logoBmp.Height * $r3)
+    $sg.DrawImage($logoBmp, [int]((512 - $w3) / 2), [int]((512 - $h3) / 2), $w3, $h3)
+    $sq.Save("$docs\logo.png", [System.Drawing.Imaging.ImageFormat]::Png)
+    $sg.Dispose(); $sq.Dispose()
+    $brand.logoUrl = "logo.png"
+}
 if (Test-Path $brandPath) {
     try {
         $old = Get-Content $brandPath -Raw | ConvertFrom-Json
@@ -136,7 +165,15 @@ try {
     $ff = New-Object System.Drawing.Font("Segoe UI Emoji", [int]($f * 0.44), [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     $fsf = New-Object System.Drawing.StringFormat
     $fsf.Alignment = 'Center'; $fsf.LineAlignment = 'Center'
-    $fg.DrawString($Logo, $ff, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, ($f * 0.04), $f, $f), $fsf)
+    if ($logoBmp -ne $null) {
+        $pad2 = $f * 0.20
+        $box2 = $f - (2 * $pad2)
+        $r2 = [Math]::Min($box2 / $logoBmp.Width, $box2 / $logoBmp.Height)
+        $w2 = [int]($logoBmp.Width * $r2); $h2 = [int]($logoBmp.Height * $r2)
+        $fg.DrawImage($logoBmp, [int](($f - $w2) / 2), [int](($f - $h2) / 2), $w2, $h2)
+    } else {
+        $fg.DrawString($Logo, $ff, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, ($f * 0.04), $f, $f), $fsf)
+    }
     $fb.Save("$docs\favicon.png", [System.Drawing.Imaging.ImageFormat]::Png)
     $fg.Dispose(); $fb.Dispose()
     $g.Dispose(); $bmp.Dispose()

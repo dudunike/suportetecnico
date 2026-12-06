@@ -59,6 +59,11 @@ public class MainActivity extends Activity {
         tvStatus = findViewById(R.id.tvStatus);
         btnStart = findViewById(R.id.btnStart);
         dot = findViewById(R.id.dot);
+        try {
+            TextView tvv = findViewById(R.id.tvVersion);
+            if (tvv != null) tvv.setText("v" + BuildConfig.VERSION_NAME);
+        } catch (Exception ignored) {
+        }
 
         tvCode.setText(formatCode(Prefs.fullCode(this)));
         applyBrand();

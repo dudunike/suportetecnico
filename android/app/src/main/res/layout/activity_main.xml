@@ -124,4 +124,13 @@
             android:textColor="#9AA4B2"
             android:textSize="12sp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvVersion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="v1.4.0"
+        android:textColor="#B9C2CF"
+        android:textSize="10sp" />
 </LinearLayout>

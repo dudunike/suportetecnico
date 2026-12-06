@@ -142,8 +142,8 @@
   if (isAndroid) {
     badge.textContent = '📱 Detectamos um Android';
     dlTitle.textContent = '1. Instale o aplicativo';
-    dlBtn.innerHTML = 'Baixar o app<small>Android · APK versão 1.3.0</small>';
-    dlBtn.href = 'SuporteML.apk?v=13';
+    dlBtn.innerHTML = 'Baixar o app<small>Android · APK versão 1.4.0</small>';
+    dlBtn.href = 'SuporteML-1.4.0.apk?v=14';
     dlBtn.setAttribute('download', '');
     dlNote.textContent = 'Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua a instalação.';
   } else if (isIOS) {
@@ -157,7 +157,7 @@
     openBtn.setAttribute('data-app', schemeUrl);
   } else {
     badge.textContent = '💻 Abra este link no celular';
-    dlBtn.innerHTML = 'Baixar para Android<small>APK versão 1.3.0 · ou abra no iPhone</small>';
+    dlBtn.innerHTML = 'Baixar para Android<small>APK versão 1.4.0 · ou abra no iPhone</small>';
     dlNote.textContent = 'No computador o link funciona, mas o atendimento é no celular do cliente.';
   }
 
