@@ -70,6 +70,7 @@
     <h1 style="font-size:17px">2. Entre no atendimento</h1>
     <p class="muted">Depois de instalar, toque no botão abaixo. O aplicativo abre já com este código.</p>
     <a class="btn yellow" id="openApp" href="#" data-app="" data-intent="">▶ Abrir o aplicativo</a>
+    <a class="btn ghost" id="openChrome" href="#" style="display:none">Abrir no navegador (Chrome)</a>
     <div class="fallback" id="fallback">
       <b>O app não abriu?</b><br>
       Abra o <b>Suporte Técnico</b> na tela inicial do celular. O código aparece lá — informe ao atendente.
@@ -119,10 +120,19 @@
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(ua);
 
-  if (/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua)) {
+  const webview = /(wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/)/i.test(ua);
+  if (webview) {
     const note = document.getElementById('inAppNote');
     note.classList.add('show');
-    note.innerHTML = '<b>Abra no navegador do celular</b><br>Você está no navegador do WhatsApp/Instagram. Toque no menu <b>⋮</b> e escolha <b>Abrir no Chrome</b> para instalar e abrir o suporte.';
+    note.innerHTML = '<b>Abra no navegador do celular</b><br>Você está no navegador do WhatsApp/Instagram. Toque no menu <b>⋮</b> e escolha <b>Abrir no Chrome</b> — ou use o botão abaixo.';
+    const ch = document.getElementById('openChrome');
+    ch.style.display = 'block';
+    ch.addEventListener('click', e => {
+      e.preventDefault();
+      const target = location.href;
+      try { location.href = 'intent://' + target.replace(/^https?:\\/\\//,'') + '#Intent;scheme=https;package=com.android.chrome;end'; }
+      catch (err) { location.href = target; }
+    });
   }
 
   const badge = document.getElementById('deviceBadge');  const dlTitle = document.getElementById('dlTitle');
@@ -133,7 +143,7 @@
     badge.textContent = '📱 Detectamos um Android';
     dlTitle.textContent = '1. Instale o aplicativo';
     dlBtn.innerHTML = 'Baixar o app<small>Android · arquivo APK</small>';
-    dlBtn.href = 'SuporteML.apk?v=11';
+    dlBtn.href = 'SuporteML.apk?v=12';
     dlBtn.setAttribute('download', '');
     dlNote.textContent = 'Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua a instalação.';
   } else if (isIOS) {
