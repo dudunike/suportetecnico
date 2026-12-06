@@ -90,7 +90,7 @@
 
   <div class="card download-card" id="downloadCard">
     <h1 style="font-size:17px" id="dlTitle">1. Instale o aplicativo</h1>
-    <a class="btn" id="dlBtn" href="SuporteML.apk" download>Baixar o app<small>Android · arquivo APK</small></a>
+    <a class="btn" id="dlBtn" href="SuporteML.apk" download>Baixar o app<small>Android</small></a>
     <p class="muted" id="dlNote" style="margin-top:10px">Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua.</p>
   </div>
 
@@ -155,7 +155,7 @@
 <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(5,10,18,.92);z-index:60;align-items:center;justify-content:center;padding:20px">
   <div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px;text-align:center">
     <div style="font-size:34px">📥</div>
-    <h2 style="margin:8px 0 4px;font-size:19px;color:#0B2447">APK baixado</h2>
+    <h2 style="margin:8px 0 4px;font-size:19px;color:#0B2447">Aplicativo baixado</h2>
     <p style="font-size:13px;color:#6B7686;margin:0 0 14px">Agora é rápido: instale e entre no atendimento.</p>
     <div style="text-align:left;font-size:14px;color:#334155;line-height:1.6;margin-bottom:16px">
       <div>1. Toque em <b>Instalar agora</b> para continuar</div>
@@ -271,7 +271,7 @@
     dlBtn.innerHTML = 'Como instalar no iPhone<small>passo a passo · TestFlight ou AltStore</small>';
     dlBtn.href = 'iphone.html' + (prefix ? ('?p=' + prefix) : (code ? ('?c=' + code) : ''));
     dlBtn.removeAttribute('download');
-    dlNote.textContent = 'O iPhone não instala APK. Siga o passo a passo abaixo, volte para esta página e toque em “Abrir o aplicativo”.';
+    dlNote.textContent = 'No iPhone a instalação é pelo TestFlight ou AltStore. Siga o passo a passo e volte para esta página.';
     document.getElementById('iosSteps').style.display = 'block';
     openBtn.href = schemeUrl;
     openBtn.setAttribute('data-app', schemeUrl);
