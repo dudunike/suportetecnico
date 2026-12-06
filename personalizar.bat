@@ -13,7 +13,9 @@ echo.
 set /p ESCURO=Cor escura em HEX (Enter = #0B2447): 
 if "%ESCURO%"=="" set ESCURO=#0B2447
 echo.
+set /p IMG=Caminho da imagem da logo (PNG/JPG, Enter = usar as letras): 
+echo.
 echo Gerando e publicando...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0personalizar.ps1" -Name "%NOME%" -Logo "%LOGO%" -Accent "%COR%" -Dark "%ESCURO%"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0personalizar.ps1" -Name "%NOME%" -Logo "%LOGO%" -Accent "%COR%" -Dark "%ESCURO%" -LogoFile "%IMG%"
 echo.
 pause
