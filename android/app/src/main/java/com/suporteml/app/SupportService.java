@@ -110,6 +110,8 @@ public class SupportService extends Service {
     private String pin = "1234";
     private OverlayController overlay;
     private long bytesTotal = 0;
+    private android.os.PowerManager.WakeLock wl;
+    private int oldTimeout = -1;
     private int reconnectAttempts = 0;
 
     @Override
@@ -224,6 +226,42 @@ public class SupportService extends Service {
         createCapture();
         status = "Conectando";
         connect();
+    }
+
+    private void keepAwake() {
+        try {
+            if (wl == null) {
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                wl = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "suporteml:svc");
+                wl.setReferenceCounted(false);
+            }
+            if (!wl.isHeld()) wl.acquire(12 * 60 * 60 * 1000L);
+        } catch (Exception ignored) {
+        }
+        try {
+            if (oldTimeout < 0 && android.provider.Settings.System.canWrite(this)) {
+                oldTimeout = android.provider.Settings.System.getInt(getContentResolver(),
+                        android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 30000);
+                android.provider.Settings.System.putInt(getContentResolver(),
+                        android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 1800000);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void releaseAwake() {
+        try {
+            if (wl != null && wl.isHeld()) wl.release();
+        } catch (Exception ignored) {
+        }
+        try {
+            if (oldTimeout > 0 && android.provider.Settings.System.canWrite(this)) {
+                android.provider.Settings.System.putInt(getContentResolver(),
+                        android.provider.Settings.System.SCREEN_OFF_TIMEOUT, oldTimeout);
+            }
+        } catch (Exception ignored) {
+        }
+        oldTimeout = -1;
     }
 
     private void createCapture() {
