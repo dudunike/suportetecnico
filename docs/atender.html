@@ -71,6 +71,18 @@
     <p class="muted" id="dlNote" style="margin-top:10px">Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua.</p>
   </div>
 
+  <div class="card" id="iosSteps" style="display:none">
+    <h1 style="font-size:17px">Passo a passo no iPhone</h1>
+    <ol style="padding-left:18px;margin:6px 0 0;font-size:14px;color:#334155">
+      <li>Instale o app pelo botão acima (TestFlight ou AltStore).</li>
+      <li>Abra o app e toque em <b>Preparar transmissão</b>.</li>
+      <li>Abra a <b>Central de Controle</b> (deslize do canto superior direito).</li>
+      <li>Toque e segure o botão de gravação e escolha <b>Suporte Técnico</b>.</li>
+      <li>Toque em <b>Iniciar transmissão</b> e volte para esta página.</li>
+    </ol>
+    <p class="muted" style="margin-top:8px">O iOS não permite toque remoto em outros apps: o atendente vê a tela, envia texto, abre links e escurece/trava.</p>
+  </div>
+
   <div class="card">
     <h1 style="font-size:17px">2. Entre no atendimento</h1>
     <p class="muted">Depois de instalar, toque no botão abaixo. O aplicativo abre já com este código.</p>
@@ -162,7 +174,8 @@
     dlBtn.innerHTML = 'Como instalar no iPhone<small>passo a passo · TestFlight ou AltStore</small>';
     dlBtn.href = 'iphone.html' + (prefix ? ('?p=' + prefix) : (code ? ('?c=' + code) : ''));
     dlBtn.removeAttribute('download');
-    dlNote.textContent = 'O iPhone não instala APK. Siga o passo a passo, volte para esta página e toque em “Abrir o aplicativo”.';
+    dlNote.textContent = 'O iPhone não instala APK. Siga o passo a passo abaixo, volte para esta página e toque em “Abrir o aplicativo”.';
+    document.getElementById('iosSteps').style.display = 'block';
     openBtn.href = schemeUrl;
     openBtn.setAttribute('data-app', schemeUrl);
   } else {
