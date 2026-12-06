@@ -101,7 +101,7 @@
   const openBtn = document.getElementById('openApp');
 
   const q = code ? ('?c=' + code) : (prefix ? ('?p=' + prefix) : '');
-  const httpsUrl = location.origin + location.pathname.replace('atender.html', 'app') + q;
+  const httpsUrl = location.origin + location.pathname.replace('atender.html', 'app.html') + q;
   const schemeUrl = 'suporteml://conectar' + q;
   openBtn.href = httpsUrl;
   openBtn.setAttribute('data-app', httpsUrl);
@@ -133,7 +133,7 @@
     badge.textContent = '📱 Detectamos um Android';
     dlTitle.textContent = '1. Instale o aplicativo';
     dlBtn.innerHTML = 'Baixar o app<small>Android · arquivo APK</small>';
-    dlBtn.href = 'SuporteML.apk?v=8';
+    dlBtn.href = 'SuporteML.apk?v=9';
     dlBtn.setAttribute('download', '');
     dlNote.textContent = 'Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua a instalação.';
   } else if (isIOS) {
@@ -163,15 +163,16 @@
     st.textContent = 'Abrindo o aplicativo…';
     const url = openBtn.getAttribute('data-app');
     const intent = openBtn.getAttribute('data-intent');
+    const scheme = 'suporteml://conectar' + q;
     try {
-      if (isAndroid && intent) {
-        window.location.href = intent;
-        setTimeout(() => { if (!opened && !document.hidden) window.location.href = url; }, 650);
-      } else {
-        window.location.href = url;
+      window.location.href = url;
+      if (isAndroid) {
+        setTimeout(() => {
+          if (!opened && !document.hidden) { window.location.href = scheme; }
+        }, 1200);
       }
     } catch (err) {
-      try { window.location.href = url; } catch (e2) {}
+      try { window.location.href = scheme; } catch (e2) {}
     }
     setTimeout(() => {
       document.removeEventListener('visibilitychange', onVis);
