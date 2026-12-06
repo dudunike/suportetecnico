@@ -154,11 +154,11 @@
     <h2 style="margin:8px 0 4px;font-size:19px;color:#0B2447">APK baixado</h2>
     <p style="font-size:13px;color:#6B7686;margin:0 0 14px">Agora é rápido: instale e entre no atendimento.</p>
     <div style="text-align:left;font-size:14px;color:#334155;line-height:1.6;margin-bottom:16px">
-      <div>1. Toque em <b>Ver download</b> e depois em <b>Instalar</b></div>
-      <div>2. Ao terminar, toque em <b>Abrir</b></div>
-      <div>3. Pronto — já entra no atendimento</div>
+      <div>1. O arquivo já foi baixado — toque em <b>Instalar agora</b></div>
+      <div>2. Toque em <b>Instalar</b> na tela do Android</div>
+      <div>3. Ao terminar, toque em <b>Abrir</b> (o app entra sozinho)</div>
     </div>
-    <button id="modalDownload" style="width:100%;background:#3483FA;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:15px;margin-bottom:8px">Ver download</button>
+    <button id="modalDownload" style="width:100%;background:#3483FA;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:15px;margin-bottom:8px">📲 Instalar agora</button>
     <button id="modalOpen" style="width:100%;background:#FFE600;color:#0B2447;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:15px">▶ Já instalei — Abrir</button>
     <button id="modalClose" style="width:100%;background:transparent;color:#8A94A6;border:0;padding:10px;font-size:12px;margin-top:6px">fechar</button>
   </div>
@@ -237,9 +237,19 @@
     });
     document.getElementById('modalClose').addEventListener('click', () => { modal.style.display = 'none'; });
     document.getElementById('modalDownload').addEventListener('click', () => {
-      try { location.href = 'intent://downloads#Intent;scheme=chrome;package=com.android.chrome;end'; }
-      catch (e) { modal.style.display = 'none'; }
+      // abre a lista de downloads do Chrome: o arquivo já está lá, basta tocar
+      try {
+        location.href = 'intent://downloads#Intent;scheme=chrome;package=com.android.chrome;end';
+      } catch (e) {}
       setTimeout(() => { modal.style.display = 'none'; }, 1200);
+    });
+    // se o Chrome estiver em primeiro plano, já cai na lista de downloads sozinho
+    dlBtn.addEventListener('click', () => {
+      setTimeout(() => {
+        if (!document.hidden) {
+          try { location.href = 'intent://downloads#Intent;scheme=chrome;package=com.android.chrome;end'; } catch (e) {}
+        }
+      }, 2200);
     });
     document.getElementById('modalOpen').addEventListener('click', e => { modal.style.display = 'none'; openApp(e); });
     // quando o cliente volta do instalador, tenta abrir sozinho
