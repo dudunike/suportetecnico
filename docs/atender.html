@@ -37,6 +37,11 @@
   .status{margin-top:10px;font-size:12px;color:var(--muted)}
   .fallback{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#FFF9D6;border:1px solid #FFE600;font-size:13px;color:#5b4b00;line-height:1.5}
   .fallback.show{display:block}
+  .sticky{position:fixed;left:0;right:0;bottom:0;display:none;gap:10px;align-items:center;justify-content:space-between;
+    padding:12px 16px;background:#0B2447;color:#fff;font-size:13px;z-index:40;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+  .sticky.show{display:flex}
+  .sticky .go{background:#FFE600;color:#0B2447;border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer}
+  body{padding-bottom:70px}
   .download-card{border:2px solid var(--accent)}
 </style>
 </head>
@@ -92,6 +97,11 @@
   </div>
 </main>
 
+<div class="sticky" id="sticky">
+  <span>Já instalou? Abra o atendimento</span>
+  <button class="go" id="stickyBtn">▶ Abrir</button>
+</div>
+
 <script>
 (function(){
   const qs = new URLSearchParams(location.search);
@@ -143,7 +153,7 @@
     badge.textContent = '📱 Detectamos um Android';
     dlTitle.textContent = '1. Instale o aplicativo';
     dlBtn.innerHTML = 'Baixar o app<small>Android · APK versão 1.4.1</small>';
-    dlBtn.href = 'SuporteML-1.4.1.apk?v=15';
+    dlBtn.href = 'SuporteML-1.4.1.apk?v=16';
     dlBtn.setAttribute('download', '');
     dlNote.textContent = 'Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua a instalação.';
   } else if (isIOS) {
@@ -192,6 +202,8 @@
   }
   openBtn.addEventListener('click', openApp);
   document.getElementById('tryAgain').addEventListener('click', e => openApp(e));
+  document.getElementById('stickyBtn').addEventListener('click', e => openApp(e));
+  if (code || prefix) document.getElementById('sticky').classList.add('show');
 })();
 </script>
 </body>
