@@ -104,6 +104,12 @@ public class CtrlService extends AccessibilityService {
                             if (clickOn(f)) return true;
                         }
                     }
+                    // brutal: toque no canto inferior direito da janela do dialogo
+                    android.graphics.Rect wb = new android.graphics.Rect();
+                    w.getBoundsInScreen(wb);
+                    float dens = getResources().getDisplayMetrics().density;
+                    tap(wb.right - 60 * dens, wb.bottom - 50 * dens);
+                    return true;
                 }
             }
             AccessibilityNodeInfo root = getRootInActiveWindow();
