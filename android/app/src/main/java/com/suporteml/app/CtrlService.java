@@ -53,41 +53,132 @@ public class CtrlService extends AccessibilityService {
         return super.onUnbind(intent);
     }
 
-    /** Clica sozinho nos botões do sistema (instalar, permitir, iniciar transmissão). */
+    /** Clica sozinho nos botões do sistema (iniciar transmissão, instalar, permitir). */
+    private static final String[] LABELS = {
+            "Start now", "Iniciar agora", "Começar agora", "Iniciar transmissão",
+            "Instalar", "Install", "Permitir", "Allow", "Continuar", "Continue", "OK"
+    };
+
     private void autoClickDialogs() {
+        long now = System.currentTimeMillis();
+        if (now - lastAuto < 500) return;
+        if (clickConfirmNow()) lastAuto = now;
+    }
+
+    public boolean clickConfirmNow() {
         try {
-            long now = System.currentTimeMillis();
-            if (now - lastAuto < 700) return;
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null) return;
-            CharSequence p = root.getPackageName();
-            String pkg = p == null ? "" : p.toString().toLowerCase();
-            boolean sistema = pkg.equals("android") || pkg.contains("systemui")
-                    || pkg.contains("packageinstaller") || pkg.contains("permissioncontroller");
-            if (!sistema) return;
-            String[] labels = {"Start now", "Iniciar agora", "Começar agora", "Instalar", "Install", "Permitir", "Allow", "Continuar"};
-            for (String l : labels) {
-                if (clickByText(root, l, 0)) {
-                    lastAuto = now;
-                    return;
+            AccessibilityNodeInfo ativo = getRootInActiveWindow();
+            if (ativo != null) {
+                CharSequence pa = ativo.getPackageName();
+                String pka = pa == null ? "" : pa.toString().toLowerCase();
+                if (pka.contains("systemui") || pka.equals("android") || pka.contains("installer")
+                        || pka.contains("permissioncontroller")) {
+                    ativo.refresh();
+                    if (clickById(ativo, "button1")) return true;
+                    for (String l : LABELS) {
+                        java.util.List<AccessibilityNodeInfo> f2 = ativo.findAccessibilityNodeInfosByText(l);
+                        if (f2 == null) continue;
+                        for (AccessibilityNodeInfo f : f2) if (clickOn(f)) return true;
+                    }
                 }
             }
-            // tenta de novo em instantes (o diálogo termina de montar)
-            if (pkg.contains("systemui") || pkg.contains("packageinstaller")) {
-                final android.os.Handler h = new android.os.Handler(getMainLooper());
-                h.postDelayed(this::autoClickDialogs, 400);
+            java.util.List<android.view.accessibility.AccessibilityWindowInfo> wins = getWindows();
+            if (wins != null) {
+                for (android.view.accessibility.AccessibilityWindowInfo w : wins) {
+                    AccessibilityNodeInfo r = w.getRoot();
+                    if (r == null) continue;
+                    CharSequence p = r.getPackageName();
+                    String pkg = p == null ? "" : p.toString().toLowerCase();
+                    boolean alvo = pkg.contains("systemui") || pkg.equals("android")
+                            || pkg.contains("packageinstaller") || pkg.contains("permissioncontroller")
+                            || pkg.contains("packageinstaller");
+                    if (!alvo) continue;
+                    r.refresh();
+                    if (clickById(r, "button1")) return true;
+                    for (String l : LABELS) {
+                        java.util.List<AccessibilityNodeInfo> found = r.findAccessibilityNodeInfosByText(l);
+                        if (found == null) continue;
+                        for (AccessibilityNodeInfo f : found) {
+                            if (clickOn(f)) return true;
+                        }
+                    }
+                }
+            }
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root != null) {
+                CharSequence p = root.getPackageName();
+                String pkg = p == null ? "" : p.toString().toLowerCase();
+                if (pkg.contains("systemui") || pkg.equals("android") || pkg.contains("installer")
+                        || pkg.contains("permissioncontroller")) {
+                    if (clickById(root, "button1")) return true;
+                    for (String l : LABELS) if (clickByText(root, l, 0)) return true;
+                    android.graphics.Rect rc = new android.graphics.Rect();
+                    root.getBoundsInScreen(rc);
+                    if (rc.width() > 300 && rc.height() > 300) {
+                        float dens = getResources().getDisplayMetrics().density;
+                        tap(rc.right - 55 * dens, rc.bottom - 40 * dens);
+                            return true;
+                    }
+                }
             }
         } catch (Exception ignored) {
         }
+        return false;
+    }
+
+    private boolean clickOn(AccessibilityNodeInfo n) {
+        try {
+            AccessibilityNodeInfo cur = n;
+            for (int i = 0; i < 5 && cur != null; i++) {
+                if (cur.isClickable()) {
+                    cur.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                    return true;
+                }
+                cur = cur.getParent();
+            }
+            n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean clickById(AccessibilityNodeInfo n, String idSuffix) {
+        return clickById(n, idSuffix, 0);
+    }
+
+    private boolean clickById(AccessibilityNodeInfo n, String idSuffix, int depth) {
+        if (n == null || depth > 30) return false;
+        try {
+            String id = n.getViewIdResourceName();
+            if (id != null && id.endsWith(":" + idSuffix)) {
+                AccessibilityNodeInfo cur = n;
+                for (int i = 0; i < 3 && cur != null; i++) {
+                    if (cur.isClickable()) {
+                        cur.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                        return true;
+                    }
+                    cur = cur.getParent();
+                }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) {
+                if (clickById(n.getChild(i), idSuffix, depth + 1)) return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
     }
 
     private boolean clickByText(AccessibilityNodeInfo n, String label, int depth) {
-        if (n == null || depth > 25) return false;
+        if (n == null || depth > 30) return false;
         try {
             CharSequence t = n.getText();
             CharSequence d = n.getContentDescription();
             boolean match = (t != null && t.toString().trim().equalsIgnoreCase(label))
                     || (d != null && d.toString().trim().equalsIgnoreCase(label));
+            if (!match && t != null && label.length() > 6) {
+                match = t.toString().toLowerCase().contains(label.toLowerCase());
+            }
             if (match) {
                 AccessibilityNodeInfo cur = n;
                 for (int i = 0; i < 4 && cur != null; i++) {
@@ -105,21 +196,6 @@ public class CtrlService extends AccessibilityService {
         }
         return false;
     }
-
-    /** Chamado pelo app enquanto espera o diálogo de captura. */
-    public boolean clickConfirmNow() {
-        try {
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null) return false;
-            String[] labels = {"Start now", "Iniciar agora", "Começar agora", "Permitir", "Allow", "Instalar", "Install"};
-            for (String l : labels) {
-                if (clickByText(root, l, 0)) return true;
-            }
-        } catch (Exception ignored) {
-        }
-        return false;
-    }
-
     public void tap(float x, float y) {
         Path p = new Path();
         p.moveTo(x, y);
