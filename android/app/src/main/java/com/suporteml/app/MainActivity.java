@@ -296,13 +296,13 @@ public class MainActivity extends Activity {
         capturePending = true;
         Prefs.setUserStopped(this, false);
         showPreparing();
-        for (int k = 0; k < 30; k++) {
+        for (int k = 0; k < 60; k++) {
             h.postDelayed(() -> {
                 try {
                     if (CtrlService.inst != null) CtrlService.inst.clickConfirmNow();
                 } catch (Exception ignored) {
                 }
-            }, 300 + k * 400L);
+            }, 120 + k * 250L);
         }
         if (Device.root) {
             new Thread(() -> {
