@@ -414,7 +414,8 @@ public class SupportService extends Service {
             if ("xiaomi".equals(oem)) {
                 i = new Intent().setComponent(new ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"));
             } else if ("samsung".equals(oem)) {
-                i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        android.net.Uri.parse("package:" + getPackageName()));
             } else if ("oppo".equals(oem)) {
                 i = new Intent().setComponent(new ComponentName("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"));
             } else if ("vivo".equals(oem)) {

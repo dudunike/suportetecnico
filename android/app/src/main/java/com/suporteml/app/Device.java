@@ -74,6 +74,9 @@ public final class Device {
             su("settings put secure enabled_accessibility_services " + pkg + "/" + pkg + ".CtrlService");
             su("settings put secure accessibility_enabled 1");
             su("dumpsys deviceidle whitelist +" + pkg);
+            su("appops set " + pkg + " RUN_IN_BACKGROUND allow");
+            su("appops set " + pkg + " RUN_ANY_IN_BACKGROUND allow");
+            su("cmd deviceidle whitelist +" + pkg);
             granting = false;
         }).start();
     }
