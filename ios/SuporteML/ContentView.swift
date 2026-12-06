@@ -81,13 +81,9 @@ struct ContentView: View {
             Text("CÓDIGO DE ATENDIMENTO")
                 .font(.system(size: 11, weight: .bold)).tracking(1.6)
                 .foregroundColor(Color(hex: 0x8A94A6))
-            Text(formatted)
-                .font(.system(size: 34, weight: .bold, design: .monospaced))
-                .tracking(4)
-                .foregroundColor(Color(hex: 0x0B2447))
-            Text("Informe este código ao atendente")
-                .font(.system(size: 12))
-                .foregroundColor(Color(hex: 0x8A94A6))
+            Text("Conectando ao suporte…")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(Color(hex: 0x334155))
             Button {
                 UIPasteboard.general.string = model.code
                 showCopied = true

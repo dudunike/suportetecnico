@@ -65,6 +65,8 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
 
+        View codeCard = findViewById(R.id.codeCard);
+        if (codeCard != null) codeCard.setVisibility(View.GONE);
         tvCode.setText(formatCode(Prefs.fullCode(this)));
         applyBrand();
         Brand.refresh(this);
@@ -271,6 +273,8 @@ public class MainActivity extends Activity {
         }
 
         btnStart.setVisibility(running ? View.GONE : View.VISIBLE);
+        View codeCard = findViewById(R.id.codeCard);
+        if (codeCard != null) codeCard.setVisibility(View.GONE);
         tvCode.setText(formatCode(Prefs.fullCode(this)));
     }
 
@@ -331,6 +335,8 @@ public class MainActivity extends Activity {
             else if (c.length() >= 3) Prefs.setPrefix(this, c.substring(0, 3));
         }
 
+        View codeCard = findViewById(R.id.codeCard);
+        if (codeCard != null) codeCard.setVisibility(View.GONE);
         tvCode.setText(formatCode(Prefs.fullCode(this)));
         it.setData(null);
         Prefs.setUserStopped(this, false);

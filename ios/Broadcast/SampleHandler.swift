@@ -101,6 +101,7 @@ final class SampleHandler: RPBroadcastSampleHandler, CocoaMQTTDelegate {
 
     private func sendState() {
         Store.heartbeat = Date().timeIntervalSince1970
+        pub("supml/_discover", "{\"p\":\"\(Store.prefix)\",\"s\":\"\(Store.suffix)\",\"platform\":\"ios\"}")
         let o: [String: Any] = [
             "t": "state",
             "dark": Store.dark, "locked": Store.locked,
