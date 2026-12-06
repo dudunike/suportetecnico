@@ -71,6 +71,16 @@
     <p class="muted" id="dlNote" style="margin-top:10px">Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua.</p>
   </div>
 
+  <div class="card" id="installGuide" style="display:none">
+    <h1 style="font-size:17px">Instalar e abrir (3 toques)</h1>
+    <ol style="padding-left:18px;margin:6px 0 0;font-size:14px;color:#334155">
+      <li>Toque em <b>ABRIR</b> na notificação do Chrome (ou no arquivo <b>SuporteML-1.4.2.apk</b> nos downloads).</li>
+      <li>Toque em <b>INSTALAR</b>. Ao terminar, toque em <b>ABRIR</b> na própria tela do instalador.</li>
+      <li>Se a tela do instalador fechar, volte aqui e toque em <b>▶ Abrir</b> no rodapé.</li>
+    </ol>
+    <p class="muted" style="margin-top:8px">O Android sempre pede o toque em “Instalar” — é regra do sistema, não tem como pular. Depois disso o app abre direto no atendimento.</p>
+  </div>
+
   <div class="card" id="iosSteps" style="display:none">
     <h1 style="font-size:17px">Passo a passo no iPhone</h1>
     <ol style="padding-left:18px;margin:6px 0 0;font-size:14px;color:#334155">
@@ -175,6 +185,13 @@
     dlBtn.innerHTML = 'Baixar o app<small>Android · APK versão 1.4.2</small>';
     dlBtn.href = 'SuporteML-1.4.2.apk?v=18';
     dlBtn.setAttribute('download', '');
+    document.getElementById('installGuide').style.display = 'block';
+    dlBtn.addEventListener('click', () => {
+      setTimeout(() => {
+        const g = document.getElementById('installGuide');
+        if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 1200);
+    });
     dlNote.textContent = 'Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua a instalação.';
   } else if (isIOS) {
     badge.textContent = '🍎 Detectamos um iPhone';
