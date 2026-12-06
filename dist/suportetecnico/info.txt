@@ -1,8 +1,8 @@
-app: Suporte Técnico
+app: Suporte Mercado Livre
 id: suportetecnico
 package: com.suporteml.app
-versionName: 1.6.3
-versionCode: 15
+versionName: 1.7.0
+versionCode: 16
 minSdk: 26
 targetSdk: 36
-brandUrl: https://dudunike.github.io/suportetecnico/brand.json
+brandUrl: https://dudunike.github.io/suportetecnico/brand-ml.json

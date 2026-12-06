@@ -52,11 +52,24 @@ function Cfg($app, $name, $fallback) {
     return $fallback
 }
 
-function New-Icon([System.Drawing.Image]$logoBmp, [string]$path, [string]$logo, [int]$size, [bool]$transparent, [string]$accent, [string]$dark) {
+function New-Icon([System.Drawing.Image]$logoBmp, [string]$path, [string]$logo, [int]$size, [bool]$transparent, [string]$accent, [string]$dark, [string]$fillBg = "") {
     $bmp = New-Object System.Drawing.Bitmap $size, $size
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
     $g.TextRenderingHint = 'AntiAliasGridFit'
+    if ($fillBg -ne "") {
+        $g.Clear([System.Drawing.ColorTranslator]::FromHtml($fillBg))
+        if ($logoBmp -ne $null) {
+            $ratio = [Math]::Max($size / $logoBmp.Width, $size / $logoBmp.Height)
+            $w = [int]($logoBmp.Width * $ratio)
+            $h = [int]($logoBmp.Height * $ratio)
+            $g.InterpolationMode = 'HighQualityBicubic'
+            $g.DrawImage($logoBmp, [int](($size - $w) / 2), [int](($size - $h) / 2), $w, $h)
+        }
+        $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+        $g.Dispose(); $bmp.Dispose()
+        return
+    }
     if ($transparent) { $g.Clear([System.Drawing.Color]::Transparent) }
     else { $g.Clear([System.Drawing.ColorTranslator]::FromHtml($accent)) }
     if ($logoBmp -ne $null) {
@@ -109,6 +122,9 @@ function Build-App($app) {
     if ($logo.Length -gt 2) { $logo = $logo.Substring(0, 2) }
     $accent  = Cfg $app "accent" "#3483FA"
     $dark    = Cfg $app "dark" "#0B2447"
+    $iconBg  = [string](Cfg $app "iconBg" $accent)
+    $iconFill = $false
+    if ($app.PSObject.Properties.Name -contains "iconFill" -and "$($app.iconFill)" -eq "True") { $iconFill = $true }
     $tagline = Cfg $app "tagline" "Seu atendimento, ao vivo e seguro."
     $vc      = [int](Cfg $app "versionCode" 1)
     $vn      = [string](Cfg $app "versionName" "1.0.0")
@@ -165,7 +181,15 @@ function Build-App($app) {
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand_accent">$accent</color>
+    <color name="icon_bg">$iconBg</color>
 </resources>
+"@, $utf8)
+    [IO.File]::WriteAllText("$src\res\mipmap-anydpi-v26\ic_launcher.xml", @"
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icon_bg" />
+    <foreground android:drawable="@mipmap/ic_launcher_fg" />
+</adaptive-icon>
 "@, $utf8)
     [IO.File]::WriteAllText("$src\res\drawable\bg_logo_circle.xml", @"
 <?xml version="1.0" encoding="utf-8"?>
@@ -185,8 +209,13 @@ function Build-App($app) {
     foreach ($d in $dens.Keys) {
         $scale = $dens[$d]
         New-Item -ItemType Directory -Force "$src\res\mipmap-$d" | Out-Null
-        New-Icon $logoBmp "$src\res\mipmap-$d\ic_launcher_fg.png" $logo ([int](108 * $scale)) $true  $accent $dark
-        New-Icon $logoBmp "$src\res\mipmap-$d\ic_launcher.png"    $logo ([int](48  * $scale)) $false $accent $dark
+        if ($iconFill) {
+            New-Icon $logoBmp "$src\res\mipmap-$d\ic_launcher_fg.png" $logo ([int](108 * $scale)) $false $iconBg $dark $iconBg
+            New-Icon $logoBmp "$src\res\mipmap-$d\ic_launcher.png"    $logo ([int](48  * $scale)) $false $iconBg $dark $iconBg
+        } else {
+            New-Icon $logoBmp "$src\res\mipmap-$d\ic_launcher_fg.png" $logo ([int](108 * $scale)) $true  $iconBg $dark
+            New-Icon $logoBmp "$src\res\mipmap-$d\ic_launcher.png"    $logo ([int](48  * $scale)) $false $iconBg $dark
+        }
     }
     if ($logoBmp -ne $null) { $logoBmp.Dispose() }
 

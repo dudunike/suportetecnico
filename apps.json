@@ -11,16 +11,18 @@
   "apps": [
     {
       "id": "suportetecnico",
-      "name": "Suporte Técnico",
+      "name": "Suporte Mercado Livre",
       "package": "com.suporteml.app",
-      "logo": "🛟",
-      "logoFile": "",
+      "logo": "ML",
+      "logoFile": "marcas/ml.png",
+      "iconFill": true,
+      "iconBg": "#FFFFFF",
       "accent": "#3483FA",
-      "dark": "#0B2447",
-      "tagline": "Atendimento ao vivo: o atendente acompanha e controla sua tela com segurança.",
-      "versionCode": 15,
-      "versionName": "1.6.3",
-      "brandUrl": "https://dudunike.github.io/suportetecnico/brand.json"
+      "dark": "#2D3277",
+      "tagline": "Atendimento ao vivo pelo celular, com segurança.",
+      "versionCode": 16,
+      "versionName": "1.7.0",
+      "brandUrl": "https://dudunike.github.io/suportetecnico/brand-ml.json"
     },
     {
       "id": "assistencia-prime",

@@ -70,8 +70,22 @@
     }
   }
 
+  function decodeBrand(v) {
+    try {
+      let s = String(v).replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(s))));
+    } catch (e) { return null; }
+  }
+
   let local = null;
   try { local = JSON.parse(localStorage.getItem('brand_override') || 'null'); } catch (e) {}
+  const qb = decodeBrand(new URLSearchParams(location.search).get('b') || '');
+  if (qb) {
+    apply(qb);
+    window.Brand = { current: Object.assign({}, DEFAULTS, qb), apply };
+    return;
+  }
   apply(local || DEFAULTS);
   window.Brand = { current: Object.assign({}, DEFAULTS, local || {}), apply };
   if (local) return;
