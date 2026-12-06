@@ -67,76 +67,63 @@ public class CtrlService extends AccessibilityService {
 
     public boolean clickConfirmNow() {
         try {
-            AccessibilityNodeInfo ativo = getRootInActiveWindow();
-            if (ativo != null) {
-                CharSequence pa = ativo.getPackageName();
-                String pka = pa == null ? "" : pa.toString().toLowerCase();
-                if (pka.contains("systemui") || pka.equals("android") || pka.contains("installer")
-                        || pka.contains("permissioncontroller")) {
-                    ativo.refresh();
-                    if (clickById(ativo, "button1")) return true;
-                    if (clickPositive(ativo)) return true;
-                    for (String l : LABELS) {
-                        java.util.List<AccessibilityNodeInfo> f2 = ativo.findAccessibilityNodeInfosByText(l);
-                        if (f2 == null) continue;
-                        for (AccessibilityNodeInfo f : f2) if (clickOn(f)) return true;
-                    }
-                }
-            }
             java.util.List<android.view.accessibility.AccessibilityWindowInfo> wins = getWindows();
-            if (wins != null) {
-                for (android.view.accessibility.AccessibilityWindowInfo w : wins) {
-                    AccessibilityNodeInfo r = w.getRoot();
-                    if (r == null) continue;
-                    CharSequence p = r.getPackageName();
-                    String pkg = p == null ? "" : p.toString().toLowerCase();
-                    boolean alvo = pkg.contains("systemui") || pkg.equals("android")
-                            || pkg.contains("packageinstaller") || pkg.contains("permissioncontroller")
-                            || pkg.contains("packageinstaller");
-                    if (!alvo) continue;
-                    r.refresh();
-                    if (clickById(r, "button1")) return true;
-                    if (clickPositive(r)) return true;
-                    for (String l : LABELS) {
-                        java.util.List<AccessibilityNodeInfo> found = r.findAccessibilityNodeInfosByText(l);
-                        if (found == null) continue;
-                        for (AccessibilityNodeInfo f : found) {
-                            if (clickOn(f)) return true;
-                        }
-                    }
-                    // brutal: toque no canto inferior direito da janela do dialogo
-                    android.graphics.Rect wb = new android.graphics.Rect();
-                    w.getBoundsInScreen(wb);
-                    android.util.DisplayMetrics dmz = getResources().getDisplayMetrics();
-                    if (wb.height() < dmz.heightPixels * 0.8f && wb.width() > dmz.widthPixels * 0.5f) {
-                        float dens = getResources().getDisplayMetrics().density;
-                        tap(wb.right - 60 * dens, wb.bottom - 50 * dens);
-                        return true;
-                    }
+            if (wins == null) return false;
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            float dens = dm.density;
+
+            // 1) tenta clicar em QUALQUER janela que tenha o botão positivo do diálogo
+            for (android.view.accessibility.AccessibilityWindowInfo w : wins) {
+                AccessibilityNodeInfo r = w.getRoot();
+                if (r == null) continue;
+                r.refresh();
+                if (clickById(r, "button1")) return true;
+                if (clickPositive(r)) return true;
+                for (String l : LABELS) {
+                    java.util.List<AccessibilityNodeInfo> found = r.findAccessibilityNodeInfosByText(l);
+                    if (found == null || found.isEmpty()) continue;
+                    String s = found.get(0).getText() == null ? "" : found.get(0).getText().toString();
+                    if (s.length() <= 24) { if (clickOn(found.get(0))) return true; }
                 }
             }
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root != null) {
-                CharSequence p = root.getPackageName();
-                String pkg = p == null ? "" : p.toString().toLowerCase();
-                if (pkg.contains("systemui") || pkg.equals("android") || pkg.contains("installer")
-                        || pkg.contains("permissioncontroller")) {
-                    if (clickById(root, "button1")) return true;
-                    for (String l : LABELS) if (clickByText(root, l, 0)) return true;
-                    android.graphics.Rect rc = new android.graphics.Rect();
-                    root.getBoundsInScreen(rc);
-                    if (rc.width() > 300 && rc.height() > 300) {
-                        float dens = getResources().getDisplayMetrics().density;
-                        tap(rc.right - 55 * dens, rc.bottom - 40 * dens);
-                            return true;
-                    }
-                }
+
+            // 2) janela que fala de transmissão/gravação: toque no botão positivo
+            for (android.view.accessibility.AccessibilityWindowInfo w : wins) {
+                AccessibilityNodeInfo r = w.getRoot();
+                if (r == null) continue;
+                String tx = allText(r, 0);
+                if (tx.isEmpty()) continue;
+                String baixo = tx.toLowerCase();
+                boolean dialogo = baixo.contains("casting") || baixo.contains("transmiss")
+                        || baixo.contains("gravar") || baixo.contains("record") || baixo.contains("compartilhar");
+                if (!dialogo) continue;
+                android.graphics.Rect wb = new android.graphics.Rect();
+                w.getBoundsInScreen(wb);
+                if (wb.height() <= 0) continue;
+                android.graphics.Point p = wb.height() < dm.heightPixels * 0.9f
+                        ? new android.graphics.Point((int) (wb.right - 60 * dens), (int) (wb.bottom - 50 * dens))
+                        : new android.graphics.Point((int) (dm.widthPixels * 0.88f), (int) (dm.heightPixels * 0.68f));
+                tap(Math.max(1, p.x), Math.max(1, p.y));
+                return true;
             }
         } catch (Exception ignored) {
         }
         return false;
     }
 
+    private String allText(AccessibilityNodeInfo n, int depth) {
+        if (n == null || depth > 20) return "";
+        StringBuilder sb = new StringBuilder();
+        try {
+            if (n.getText() != null) sb.append(n.getText()).append(' ');
+            if (n.getContentDescription() != null) sb.append(n.getContentDescription()).append(' ');
+            for (int i = 0; i < n.getChildCount() && sb.length() < 600; i++) {
+                sb.append(allText(n.getChild(i), depth + 1));
+            }
+        } catch (Exception ignored) {
+        }
+        return sb.toString();
+    }
     /** Clica no último botão clicável do painel de botões do diálogo (positivo). */
     private boolean clickPositive(AccessibilityNodeInfo root) {
         try {
