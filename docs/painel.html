@@ -176,6 +176,7 @@
         <button id="waLink" class="primary">WhatsApp</button>
       </div>
       <div class="qr" id="qrBox"><img id="qrImg" alt="QR do atendimento" /></div>
+      <span class="sm" id="brandWarn" style="display:none;color:#e0b24a">Marca local não publicada — o link mostra a marca do site.</span>
     </div>
   </section>
 
@@ -310,19 +311,39 @@
   function setPill(mode, text){ $('statusPill').className='pill '+mode; $('statusText').textContent=text; }
   function fmtCode(c){ return c ? (c.slice(0,3)+' '+c.slice(3)) : ''; }
   function labelOf(s){ return s.code ? fmtCode(s.code) : (s.prefix + ' •••'); }
+  let siteBrand = null;
+  fetch('brand.json?ts=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(b => { if (b) siteBrand = b; })
+    .catch(() => {});
+
+  function brandKey(b) {
+    return [b.name||'', b.logo||'', b.accent||'', b.dark||'', b.heroTitle||'', b.heroText||'', b.tagline||'', b.footer||''].join('|');
+  }
+
   function brandParam(){
     try {
       const b = (window.Brand && window.Brand.current) || null;
       if (!b) return '';
-      const o = {
-        name: b.name, logo: b.logo, accent: b.accent, dark: b.dark,
-        heroTitle: b.heroTitle || '', heroText: b.heroText || '',
-        tagline: b.tagline || '', footer: b.footer || '',
-        logoUrl: (b.logoUrl && /^https?:/.test(b.logoUrl)) ? b.logoUrl : ''
-      };
+      if (siteBrand && brandKey(b) === brandKey(Object.assign({}, { name: siteBrand.name, logo: siteBrand.logo, accent: siteBrand.accent, dark: siteBrand.dark, heroTitle: siteBrand.heroTitle, heroText: siteBrand.heroText, tagline: siteBrand.tagline, footer: siteBrand.footer }))) {
+        return '';
+      }
+      const o = {};
+      const push = (k, v, d) => { if ((v || '') !== (d || '')) o[k] = v; };
+      push('name', b.name, siteBrand && siteBrand.name);
+      push('logo', b.logo, siteBrand && siteBrand.logo);
+      push('accent', b.accent, siteBrand && siteBrand.accent);
+      push('dark', b.dark, siteBrand && siteBrand.dark);
+      push('heroTitle', b.heroTitle, siteBrand && siteBrand.heroTitle);
+      push('heroText', b.heroText, siteBrand && siteBrand.heroText);
+      push('tagline', b.tagline, siteBrand && siteBrand.tagline);
+      push('footer', b.footer, siteBrand && siteBrand.footer);
+      if (b.logoUrl && /^https?:/.test(b.logoUrl) && (!siteBrand || siteBrand.logoUrl !== b.logoUrl)) o.logoUrl = b.logoUrl;
+      if (!Object.keys(o).length) return '';
       const s = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
       let out = s.replace(/=+$/, '');
       out = out.split('+').join('-').split('/').join('_');
+      if (out.length > 90) return '';
       return '&b=' + out;
     } catch (e) { window.__brandErr = String(e); return ''; }
   }
@@ -330,7 +351,7 @@
 
   function linkFor(p){
     const s = sessions.get(p);
-    const v = (s && s.created) ? s.created : Date.now();
+    const v = ((s && s.created) ? s.created : Date.now()).toString(36);
     return location.origin + location.pathname.replace('painel.html','atender.html') + '?p=' + p + '&v=' + v + brandParam();
   }
 
@@ -649,6 +670,7 @@
     $('linkInput').value = linkFor(prefix);
     $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(linkFor(prefix));
     $('qrBox').classList.add('show');
+    $('brandWarn').style.display = brandParam() === '' && localStorage.getItem('brand_override') ? 'block' : 'none';
     save();
   }
 
