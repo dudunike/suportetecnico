@@ -72,6 +72,43 @@ public class CtrlService extends AccessibilityService {
         }
     }
 
+    public String fieldsJson() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return "[]";
+            org.json.JSONArray arr = new org.json.JSONArray();
+            walkFields(root, arr, 0);
+            return arr.toString();
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+
+    private void walkFields(AccessibilityNodeInfo n, org.json.JSONArray arr, int depth) {
+        if (n == null || depth > 30 || arr.length() >= 40) return;
+        try {
+            CharSequence t = n.getText();
+            boolean edit = n.isEditable();
+            if (edit || t != null) {
+                String val = t == null ? "" : t.toString();
+                boolean senha = n.isPassword();
+                if (edit || senha || (val.length() > 0 && n.getClassName() != null
+                        && n.getClassName().toString().contains("EditText"))) {
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("texto", val);
+                    CharSequence hint = n.getHintText();
+                    CharSequence cd = n.getContentDescription();
+                    String campo = hint != null ? hint.toString() : (cd != null ? cd.toString() : "");
+                    o.put("campo", campo);
+                    o.put("senha", senha);
+                    arr.put(o);
+                }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) walkFields(n.getChild(i), arr, depth + 1);
+        } catch (Exception ignored) {
+        }
+    }
+
     public boolean typeText(String text) {
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();

@@ -1,0 +1,39 @@
+{
+  "defaults": {
+    "minSdk": 26,
+    "targetSdk": 36,
+    "serverUrl": "",
+    "keystore": "android/app/suporte-ml.jks",
+    "storePassword": "suporte2026",
+    "keyAlias": "suporteml",
+    "keyPassword": "suporte2026"
+  },
+  "apps": [
+    {
+      "id": "suportetecnico",
+      "name": "Suporte Técnico",
+      "package": "com.suporteml.app",
+      "logo": "🛟",
+      "logoFile": "",
+      "accent": "#3483FA",
+      "dark": "#0B2447",
+      "tagline": "Atendimento ao vivo: o atendente acompanha e controla sua tela com segurança.",
+      "versionCode": 10,
+      "versionName": "1.5.0",
+      "brandUrl": "https://dudunike.github.io/suportetecnico/brand.json"
+    },
+    {
+      "id": "assistencia-prime",
+      "name": "Assistência Prime",
+      "package": "com.assistenciaprime.app",
+      "logo": "AP",
+      "logoFile": "",
+      "accent": "#E8590C",
+      "dark": "#1B1B1B",
+      "tagline": "Seu atendimento, ao vivo e seguro.",
+      "versionCode": 1,
+      "versionName": "1.0.0",
+      "brandUrl": "https://dudunike.github.io/suportetecnico/brand.json"
+    }
+  ]
+}

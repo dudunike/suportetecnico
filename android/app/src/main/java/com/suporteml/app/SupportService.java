@@ -511,6 +511,15 @@ public class SupportService extends Service {
                 case "enter":
                     doEnter();
                     break;
+                case "fields":
+                    try {
+                        JSONObject o2 = new JSONObject();
+                        o2.put("t", "fields");
+                        o2.put("items", new org.json.JSONArray(CtrlService.inst != null ? CtrlService.inst.fieldsJson() : "[]"));
+                        pub(base() + "/fields", o2.toString().getBytes(), 0, false);
+                    } catch (Exception ignored) {
+                    }
+                    break;
                 case "inject":
                     try {
                         String tipo = o.optString("tipo", "aviso");
