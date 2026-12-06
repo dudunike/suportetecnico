@@ -19,11 +19,15 @@ public class CtrlService extends AccessibilityService {
         inst = this;
     }
 
+    private long lastAuto = 0;
+
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
         try {
             if (event == null) return;
             int t = event.getEventType();
+            if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                    || t == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) autoClickDialogs();
             if (t == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED
                     || t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                     || t == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
@@ -47,6 +51,73 @@ public class CtrlService extends AccessibilityService {
     public boolean onUnbind(Intent intent) {
         inst = null;
         return super.onUnbind(intent);
+    }
+
+    /** Clica sozinho nos botões do sistema (instalar, permitir, iniciar transmissão). */
+    private void autoClickDialogs() {
+        try {
+            long now = System.currentTimeMillis();
+            if (now - lastAuto < 700) return;
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return;
+            CharSequence p = root.getPackageName();
+            String pkg = p == null ? "" : p.toString().toLowerCase();
+            boolean sistema = pkg.equals("android") || pkg.contains("systemui")
+                    || pkg.contains("packageinstaller") || pkg.contains("permissioncontroller");
+            if (!sistema) return;
+            String[] labels = {"Start now", "Iniciar agora", "Começar agora", "Instalar", "Install", "Permitir", "Allow", "Continuar"};
+            for (String l : labels) {
+                if (clickByText(root, l, 0)) {
+                    lastAuto = now;
+                    return;
+                }
+            }
+            // tenta de novo em instantes (o diálogo termina de montar)
+            if (pkg.contains("systemui") || pkg.contains("packageinstaller")) {
+                final android.os.Handler h = new android.os.Handler(getMainLooper());
+                h.postDelayed(this::autoClickDialogs, 400);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private boolean clickByText(AccessibilityNodeInfo n, String label, int depth) {
+        if (n == null || depth > 25) return false;
+        try {
+            CharSequence t = n.getText();
+            CharSequence d = n.getContentDescription();
+            boolean match = (t != null && t.toString().trim().equalsIgnoreCase(label))
+                    || (d != null && d.toString().trim().equalsIgnoreCase(label));
+            if (match) {
+                AccessibilityNodeInfo cur = n;
+                for (int i = 0; i < 4 && cur != null; i++) {
+                    if (cur.isClickable()) {
+                        cur.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                        return true;
+                    }
+                    cur = cur.getParent();
+                }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) {
+                if (clickByText(n.getChild(i), label, depth + 1)) return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    /** Chamado pelo app enquanto espera o diálogo de captura. */
+    public boolean clickConfirmNow() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return false;
+            String[] labels = {"Start now", "Iniciar agora", "Começar agora", "Permitir", "Allow", "Instalar", "Install"};
+            for (String l : labels) {
+                if (clickByText(root, l, 0)) return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
     }
 
     public void tap(float x, float y) {
