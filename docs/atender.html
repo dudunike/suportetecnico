@@ -125,6 +125,22 @@
   <button class="go" id="stickyBtn">▶ Abrir</button>
 </div>
 
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(5,10,18,.92);z-index:60;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px;text-align:center">
+    <div style="font-size:34px">📥</div>
+    <h2 style="margin:8px 0 4px;font-size:19px;color:#0B2447">APK baixado</h2>
+    <p style="font-size:13px;color:#6B7686;margin:0 0 14px">Agora é rápido: instale e entre no atendimento.</p>
+    <div style="text-align:left;font-size:14px;color:#334155;line-height:1.6;margin-bottom:16px">
+      <div>1. Toque em <b>Ver download</b> e depois em <b>Instalar</b></div>
+      <div>2. Ao terminar, toque em <b>Abrir</b></div>
+      <div>3. Pronto — já entra no atendimento</div>
+    </div>
+    <button id="modalDownload" style="width:100%;background:#3483FA;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:15px;margin-bottom:8px">Ver download</button>
+    <button id="modalOpen" style="width:100%;background:#FFE600;color:#0B2447;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:15px">▶ Já instalei — Abrir</button>
+    <button id="modalClose" style="width:100%;background:transparent;color:#8A94A6;border:0;padding:10px;font-size:12px;margin-top:6px">fechar</button>
+  </div>
+</div>
+
 <script>
 (function(){
   const qs = new URLSearchParams(location.search);
@@ -182,22 +198,32 @@
   if (isAndroid) {
     badge.textContent = '📱 Detectamos um Android';
     dlTitle.textContent = '1. Instale o aplicativo';
-    dlBtn.innerHTML = 'Baixar o app<small>Android · APK versão 1.4.2</small>';
+    dlBtn.innerHTML = '📥 Instalar aplicativo<small>Android · APK versão 1.4.2</small>';
     dlBtn.href = 'SuporteML-1.4.2.apk?v=18';
     dlBtn.setAttribute('download', '');
     document.getElementById('installGuide').style.display = 'block';
     let baixou = false, autoTentou = false;
+    const modal = document.getElementById('modal');
     dlBtn.addEventListener('click', () => {
       baixou = true;
+      setTimeout(() => { modal.style.display = 'flex'; }, 900);
       setTimeout(() => {
         const g = document.getElementById('installGuide');
         if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 1200);
     });
+    document.getElementById('modalClose').addEventListener('click', () => { modal.style.display = 'none'; });
+    document.getElementById('modalDownload').addEventListener('click', () => {
+      try { location.href = 'intent://downloads#Intent;scheme=chrome;package=com.android.chrome;end'; }
+      catch (e) { modal.style.display = 'none'; }
+      setTimeout(() => { modal.style.display = 'none'; }, 1200);
+    });
+    document.getElementById('modalOpen').addEventListener('click', e => { modal.style.display = 'none'; openApp(e); });
     // quando o cliente volta do instalador, tenta abrir sozinho
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && baixou && !autoTentou) {
         autoTentou = true;
+        modal.style.display = 'none';
         setTimeout(() => { if (!document.hidden) openApp(); }, 600);
       }
     });
@@ -214,7 +240,7 @@
     openBtn.setAttribute('data-app', schemeUrl);
   } else {
     badge.textContent = '💻 Abra este link no celular';
-    dlBtn.innerHTML = 'Baixar para Android<small>APK versão 1.4.2 · ou abra no iPhone</small>';
+    dlBtn.innerHTML = '📥 Instalar aplicativo<small>Android · versão 1.4.2</small>';
     dlNote.textContent = 'No computador o link funciona, mas o atendimento é no celular do cliente.';
   }
 
