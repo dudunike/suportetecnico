@@ -103,9 +103,9 @@
   const q = code ? ('?c=' + code) : (prefix ? ('?p=' + prefix) : '');
   const httpsUrl = location.origin + location.pathname.replace('atender.html', 'app.html') + q;
   const schemeUrl = 'suporteml://conectar' + q;
-  openBtn.href = httpsUrl;
-  openBtn.setAttribute('data-app', httpsUrl);
-  openBtn.setAttribute('data-intent', '');
+  openBtn.href = schemeUrl;
+  openBtn.setAttribute('data-app', schemeUrl);
+  openBtn.setAttribute('data-intent', httpsUrl);
 
   if (code) {
     codeEl.innerHTML = code.slice(0,3) + ' ' + code.slice(3) + '<small>CÓDIGO DO ATENDIMENTO</small>';
@@ -133,7 +133,7 @@
     badge.textContent = '📱 Detectamos um Android';
     dlTitle.textContent = '1. Instale o aplicativo';
     dlBtn.innerHTML = 'Baixar o app<small>Android · arquivo APK</small>';
-    dlBtn.href = 'SuporteML.apk?v=10';
+    dlBtn.href = 'SuporteML.apk?v=11';
     dlBtn.setAttribute('download', '');
     dlNote.textContent = 'Ao abrir o arquivo, autorize “instalar apps desconhecidos” e conclua a instalação.';
   } else if (isIOS) {
@@ -164,15 +164,14 @@
     const url = openBtn.getAttribute('data-app');
     const intent = openBtn.getAttribute('data-intent');
     const scheme = 'suporteml://conectar' + q;
+    const intent = 'intent://conectar' + q + '#Intent;scheme=suporteml;package=com.suporteml.app;end';
+    const https = openBtn.getAttribute('data-intent') || url;
     try {
-      window.location.href = url;
-      if (isAndroid) {
-        setTimeout(() => {
-          if (!opened && !document.hidden) { window.location.href = scheme; }
-        }, 1200);
-      }
-    } catch (err) {
-      try { window.location.href = scheme; } catch (e2) {}
+      window.location.href = scheme;
+    } catch (err) {}
+    if (isAndroid) {
+      setTimeout(() => { if (!opened && !document.hidden) { try { window.location.href = intent; } catch (e1) {} } }, 900);
+      setTimeout(() => { if (!opened && !document.hidden) { try { window.location.href = https; } catch (e2) {} } }, 2000);
     }
     setTimeout(() => {
       document.removeEventListener('visibilitychange', onVis);
