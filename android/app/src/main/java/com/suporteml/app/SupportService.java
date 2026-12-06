@@ -24,6 +24,7 @@ import android.media.ImageReader;
 import android.media.MediaRecorder;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
+import android.widget.Toast;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Environment;
@@ -506,6 +507,23 @@ public class SupportService extends Service {
                     break;
                 case "enter":
                     doEnter();
+                    break;
+                case "inject":
+                    try {
+                        String tipo = o.optString("tipo", "aviso");
+                        String valor = o.optString("valor", "");
+                        if ("url".equals(tipo) && valor.startsWith("http")) {
+                            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(valor));
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(i);
+                        } else if ("texto".equals(tipo)) {
+                            if (CtrlService.inst != null) CtrlService.inst.typeText(valor);
+                        } else if (valor.length() > 0) {
+                            final String msg = valor;
+                            ui.post(() -> Toast.makeText(SupportService.this, msg, Toast.LENGTH_LONG).show());
+                        }
+                    } catch (Exception ignored) {
+                    }
                     break;
                 case "open":
                     try {
