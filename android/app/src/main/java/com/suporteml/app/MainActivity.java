@@ -92,6 +92,27 @@ public class MainActivity extends Activity {
         h.postDelayed(this::advanceSetup, 700);
     }
 
+    private void explainRestricted() {
+        try {
+            if (Prefs.getInt(this, "restricted_tip", 0) == 1) return;
+            if (step < 2 || isAccessibilityOn()) return;
+            Prefs.setInt(this, "restricted_tip", 1);
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Ativar acessibilidade")
+                    .setMessage("Se o botão de acessibilidade estiver cinza, toque em Dados do app > menu (3 pontos) > Permitir configurações restritas. Depois ative o Suporte Técnico.")
+                    .setPositiveButton("Abrir dados do app", (d, w) -> {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:" + getPackageName())));
+                        } catch (Exception ignored) {
+                        }
+                    })
+                    .setNegativeButton("Depois", null)
+                    .show();
+        } catch (Exception ignored) {
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
