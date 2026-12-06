@@ -294,7 +294,7 @@ public class OverlayController {
             r.run();
             return;
         }
-        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) root.getLayoutParams();
+        final WindowManager.LayoutParams lp = (WindowManager.LayoutParams) root.getLayoutParams();
         if (lp == null) {
             r.run();
             return;
@@ -303,23 +303,34 @@ public class OverlayController {
             r.run();
             return;
         }
-        passThrough++;
-        boolean cardWasVisible = card != null && card.getVisibility() == View.VISIBLE;
-        if (cardWasVisible) { card.setVisibility(View.GONE); setBrightness(0f); h.removeCallbacks(hideCard); }
-        lp.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        final int ow = lp.width, oh = lp.height;
+        final boolean cardWasVisible = card != null && card.getVisibility() == View.VISIBLE;
+        if (cardWasVisible) {
+            card.setVisibility(View.GONE);
+            h.removeCallbacks(hideCard);
+        }
+        // encolhe a janela para o toque chegar no app, mantendo o brilho 0 (sem piscar)
+        lp.width = 1;
+        lp.height = 1;
         try {
             wm.updateViewLayout(root, lp);
         } catch (Exception e) {
-            passThrough--;
             r.run();
             return;
         }
         h.postDelayed(() -> {
             r.run();
-            h.postDelayed(() -> restoreTouchable(false), 340);
-        }, 150);
+            h.postDelayed(() -> {
+                lp.width = ow;
+                lp.height = oh;
+                try {
+                    wm.updateViewLayout(root, lp);
+                } catch (Exception ignored) {
+                }
+                if (card != null) card.setVisibility(View.GONE);
+            }, 420);
+        }, 120);
     }
-
     private void restoreTouchable(boolean cardWasVisible) {
         if (root == null) return;
         passThrough = Math.max(0, passThrough - 1);
