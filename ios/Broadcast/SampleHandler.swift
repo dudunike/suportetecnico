@@ -147,6 +147,11 @@ final class SampleHandler: RPBroadcastSampleHandler, CocoaMQTTDelegate {
         case "mic":
             Store.mic = obj["on"] as? Bool ?? true
             sendState()
+        case "open":
+            if let u = obj["url"] as? String, u.hasPrefix("http") {
+                Store.pendingURL = u
+                Bridge.post()
+            }
         case "info":
             sendState()
         default:

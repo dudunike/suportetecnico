@@ -68,6 +68,11 @@ enum Store {
         set { defaults.set(newValue, forKey: "pin") }
     }
 
+    static var pendingURL: String {
+        get { defaults.string(forKey: "pending_url") ?? "" }
+        set { defaults.set(newValue, forKey: "pending_url") }
+    }
+
     static var heartbeat: Double {
         get { defaults.double(forKey: "hb") }
         set { defaults.set(newValue, forKey: "hb") }

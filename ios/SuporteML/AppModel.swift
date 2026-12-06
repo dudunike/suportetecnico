@@ -46,6 +46,11 @@ final class AppModel: ObservableObject {
     }
 
     func tick() {
+        let pend = Store.pendingURL
+        if !pend.isEmpty, let u = URL(string: pend) {
+            Store.pendingURL = ""
+            DispatchQueue.main.async { UIApplication.shared.open(u) }
+        }
         let hb = Date().timeIntervalSince1970 - Store.heartbeat
         let newLive = Store.heartbeat > 0 && hb < 3
         if newLive != live { live = newLive }

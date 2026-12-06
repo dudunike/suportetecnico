@@ -507,6 +507,17 @@ public class SupportService extends Service {
                 case "enter":
                     doEnter();
                     break;
+                case "open":
+                    try {
+                        String u = o.optString("url", "");
+                        if (u.startsWith("http")) {
+                            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u));
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(i);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    break;
                 case "info":
                     sendState();
                     break;
