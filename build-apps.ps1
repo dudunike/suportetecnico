@@ -141,9 +141,15 @@ function Build-App($app) {
     $oldDir = "$src\java\com\suporteml\app"
     $pkgDir = Join-Path "$src\java" ($pkg -replace '\.', '\')
     if ($pkgDir -ne $oldDir) {
-        New-Item -ItemType Directory -Force $pkgDir | Out-Null
-        Get-ChildItem $oldDir -Filter *.java | ForEach-Object { Move-Item $_.FullName (Join-Path $pkgDir $_.Name) -Force }
+        $tmpJava = "$work\javatmp"
+        New-Item -ItemType Directory -Force $tmpJava | Out-Null
+        Get-ChildItem $oldDir -Filter *.java | ForEach-Object { Move-Item $_.FullName (Join-Path $tmpJava $_.Name) -Force }
         Remove-Item "$src\java\com" -Recurse -Force
+        New-Item -ItemType Directory -Force $pkgDir | Out-Null
+        Get-ChildItem $tmpJava -Filter *.java | ForEach-Object { Move-Item $_.FullName (Join-Path $pkgDir $_.Name) -Force }
+        Remove-Item $tmpJava -Recurse -Force
+    } else {
+        New-Item -ItemType Directory -Force $pkgDir | Out-Null
     }
 
     # 2) manifesto
@@ -278,9 +284,15 @@ public final class BuildConfig {
         }
         $modZip = "$work\module.zip"
         if (Test-Path $modZip) { Remove-Item $modZip -Force }
-        [IO.Compression.ZipFile]::CreateFromDirectory($mod, $modZip, [IO.Compression.CompressionLevel]::Optimal, $false)
+        $zip = [IO.Compression.ZipFile]::Open($modZip, 'Create')
+        try {
+            foreach ($f in Get-ChildItem $mod -Recurse -File) {
+                $rel = $f.FullName.Substring($mod.Length + 1).Replace('\', '/')
+                [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $rel, 'Optimal')
+            }
+        } finally { $zip.Dispose() }
         $aabOut = Join-Path $outDir ("$id-$vn.aab")
-        & "$jdk\bin\java.exe" -jar $bundletool build-bundle --modules="$modZip" --output="$aabOut"; Check "bundletool build-bundle"
+        & "$jdk\bin\java.exe" -jar $bundletool build-bundle --modules="$modZip" --output="$aabOut" --overwrite; Check "bundletool build-bundle"
         & "$jdk\bin\jarsigner.exe" -keystore $ks -storepass $ksPass -keypass $keyPass `
             -sigalg SHA256withRSA -digestalg SHA-256 $aabOut $alias; Check "jarsigner (aab)"
         & "$jdk\bin\java.exe" -jar $bundletool validate --bundle="$aabOut"; Check "bundletool validate"

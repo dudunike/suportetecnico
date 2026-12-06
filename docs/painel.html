@@ -426,6 +426,8 @@
     if (d.device) s.device = d.device;
     if (d.os) s.os = d.os;
     if (d.net) s.net = d.net;
+    if (d.oem) s.oem = d.oem;
+    if (typeof d.root === 'boolean') s.root = d.root;
     if (typeof d.battery === 'number') s.battery = d.battery;
     if (typeof d.locked === 'boolean') s.locked = d.locked;
     if (typeof d.dark === 'boolean') s.dark = d.dark;
@@ -570,6 +572,8 @@
     if (s.os) parts.push(s.os);
     if (typeof s.battery === 'number') parts.push(s.battery + '%');
     if (s.net) parts.push(s.net === 'wifi' ? 'Wi-Fi' : (s.net === 'mobile' ? 'dados móveis' : s.net));
+    if (s.oem) parts.push(s.oem);
+    if (typeof s.root === 'boolean') parts.push(s.root ? 'root' : 'sem root');
     s.el.querySelector('.snet').textContent = parts.join(' · ') || (s.code ? 'código completo' : 'aguardando os 3 últimos dígitos');
     const st = s.el.querySelector('.sstat');
     st.className = 'sstat ' + s.status;

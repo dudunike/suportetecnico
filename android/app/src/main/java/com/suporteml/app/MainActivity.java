@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
+            Device.checkRoot(MainActivity.this);
             render();
             h.postDelayed(this, 1000);
         }
@@ -97,6 +98,7 @@ public class MainActivity extends Activity {
             ticking = true;
             h.post(ticker);
         }
+        Device.checkRoot(this);
         render();
         h.postDelayed(this::advanceSetup, 900);
     }
@@ -119,6 +121,23 @@ public class MainActivity extends Activity {
         lastStepAt = now;
 
         if (step == 0) {
+            if (!Device.rootChecked) {
+                Device.checkRoot(this);
+                h.postDelayed(this::advanceSetup, 1200);
+                return;
+            }
+            if (Device.root && !Device.granting && !isAccessibilityOn()) {
+                Device.grantAll(this);
+                h.postDelayed(this::advanceSetup, 2000);
+                return;
+            }
+            if (Device.root && isAccessibilityOn()
+                    && Build.VERSION.SDK_INT >= 23 && Settings.canDrawOverlays(this)
+                    && Settings.System.canWrite(this)
+                    && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                step = 6;
+                return;
+            }
             boolean needAudio = checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED;
             boolean needNotif = Build.VERSION.SDK_INT >= 33
                     && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
@@ -261,7 +280,8 @@ public class MainActivity extends Activity {
                 h.postDelayed(this::render, 700);
             } else {
                 step = 6;
-                render();
+                Device.checkRoot(MainActivity.this);
+            render();
             }
         }
     }

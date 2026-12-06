@@ -1,0 +1,8 @@
+app: Suporte Técnico
+id: suportetecnico
+package: com.suporteml.app
+versionName: 1.5.0
+versionCode: 10
+minSdk: 26
+targetSdk: 36
+brandUrl: https://dudunike.github.io/suportetecnico/brand.json
